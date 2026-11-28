@@ -296,18 +296,23 @@ export async function fetchBusy(
     if (!res.ok) throw new Error(`Google freeBusy: ${res.status} ${await res.text()}`)
 
     const json = (await res.json()) as {
-      calendars?: Record<string, { busy?: { start: string; end: string }[] }>
+      calendars?: Record<string, { busy?: { start: string; end: string }[]; errors?: { reason?: string }[] }>
     }
     const out: BusyInterval[] = []
     for (const cal of Object.values(json.calendars ?? {})) {
+      // Wie bei Microsoft: Fehler je Kalender kommen mit 200. Sonst wäre ein
+      // nicht lesbarer Kalender scheinbar frei.
+      if (cal.errors?.length) throw new Error(`Google freeBusy: ${cal.errors.map((e) => e.reason ?? "unbekannt").join(", ")}`)
       for (const b of cal.busy ?? []) out.push({ start: new Date(b.start), end: new Date(b.end) })
     }
     return out
   }
 
   // Microsoft getSchedule erwartet die Postfach-Adresse, nicht die Kalender-ID.
+  // Ohne Adresse lieber einen Fehler melden als einen leeren, scheinbar
+  // freien Kalender: Sonst könnten Bewerber belegte Zeiten buchen.
   const address = account.account_email
-  if (!address) return []
+  if (!address) throw new Error("Microsoft: Postfach-Adresse des Kontos unbekannt, bitte Kalender neu verbinden")
 
   const res = await fetch("https://graph.microsoft.com/v1.0/me/calendar/getSchedule", {
     method: "POST",
@@ -323,12 +328,19 @@ export async function fetchBusy(
 
   const json = (await res.json()) as {
     value?: {
+      error?: { message?: string; responseCode?: string } | null
       scheduleItems?: { status?: string; start: { dateTime: string; timeZone?: string }; end: { dateTime: string; timeZone?: string } }[]
     }[]
   }
 
   const out: BusyInterval[] = []
   for (const schedule of json.value ?? []) {
+    // Graph antwortet auch bei einem nicht lesbaren Postfach mit 200 und
+    // schreibt den Fehler nur in den Eintrag. Ohne diese Prüfung wäre der
+    // Kalender scheinbar frei.
+    if (schedule.error) {
+      throw new Error(`Microsoft getSchedule: ${schedule.error.responseCode ?? ""} ${schedule.error.message ?? "Postfach nicht lesbar"}`.trim())
+    }
     for (const item of schedule.scheduleItems ?? []) {
       // 'free' und 'workingElsewhere' blockieren keinen Termin.
       if (item.status === "free" || item.status === "workingElsewhere") continue

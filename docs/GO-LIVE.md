@@ -154,8 +154,11 @@ Noch auf die Hauptadresse umzustellen:
       eingerichtet 03.11.2026)*:
       `https://www.revetly.ai/sitemap.xml` (dazu Bing Webmaster Tools).
 - [ ] **Kalenderanbindung einrichten** *(13.11.2026: Microsoft-Client-ID ist
-      in Vercel gesetzt, die Datei unter /.well-known liefert sie aus. Rest
-      unbestätigt, Termine → Diagnose zeigt den Stand)* (Schritt für Schritt in
+      in Vercel gesetzt, die Datei unter /.well-known liefert sie aus. Am
+      28.11.2026 erneut geprüft: Datei live, Microsoft kennt die App. Rest
+      unbestätigt, Termine → Diagnose zeigt den Stand. 28.11.2026: Ein nicht
+      lesbarer Kalender gilt nicht mehr stillschweigend als frei, sondern
+      erscheint als Fehler an der Verbindung)* (Schritt für Schritt in
       `scripts/025_scheduling.md`, Code fertig seit 03.11.2026):
   - [ ] `SCHEDULING_TOKEN_KEY` in Vercel
   - [ ] Google Cloud: Calendar API, Branding, Bereiche `calendar.freebusy` und

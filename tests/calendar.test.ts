@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { sendFixedInterviewInvite } from "@/lib/email/scheduling"
 import { encryptToken } from "@/lib/scheduling/crypto"
-import { GOOGLE_SCOPES, MICROSOFT_SCOPES, authorizeUrl, revokeAccess, type CalendarAccountRow } from "@/lib/scheduling/providers"
+import { GOOGLE_SCOPES, MICROSOFT_SCOPES, authorizeUrl, fetchBusy, revokeAccess, type CalendarAccountRow } from "@/lib/scheduling/providers"
 
 const sent: Array<{ html: string; attachments?: { content: string }[] }> = []
 vi.mock("@/lib/email/client", async (orig) => ({
@@ -95,5 +95,60 @@ describe("Verbindung trennen", () => {
     } finally {
       globalThis.fetch = realFetch
     }
+  })
+})
+
+describe("Belegtzeiten von Microsoft", () => {
+  const konto = (email: string | null): CalendarAccountRow => ({
+    id: "k", user_id: "u", provider: "microsoft", account_email: email, access_token: "x", refresh_token: null,
+    token_expires_at: null, calendar_id: "primary", busy_enabled: true, write_enabled: true,
+  })
+  const von = new Date("2026-12-01T08:00:00Z")
+  const bis = new Date("2026-12-02T08:00:00Z")
+  const antwort = (body: unknown) => vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify(body), { status: 200 }))
+
+  beforeEach(() => vi.restoreAllMocks())
+
+  it("liest belegte Zeiten, frei und anderswo arbeiten blockieren nicht", async () => {
+    antwort({
+      value: [{
+        scheduleItems: [
+          { status: "busy", start: { dateTime: "2026-12-01T09:00:00.0000000" }, end: { dateTime: "2026-12-01T10:00:00.0000000" } },
+          { status: "free", start: { dateTime: "2026-12-01T11:00:00.0000000" }, end: { dateTime: "2026-12-01T12:00:00.0000000" } },
+          { status: "workingElsewhere", start: { dateTime: "2026-12-01T13:00:00.0000000" }, end: { dateTime: "2026-12-01T14:00:00.0000000" } },
+        ],
+      }],
+    })
+    const busy = await fetchBusy(konto("a@firma.test"), "t", von, bis, "Europe/Vienna")
+    expect(busy).toEqual([{ start: new Date("2026-12-01T09:00:00Z"), end: new Date("2026-12-01T10:00:00Z") }])
+  })
+
+  it("Postfach nicht lesbar: Fehler statt scheinbar freiem Kalender", async () => {
+    antwort({ value: [{ error: { responseCode: "ErrorMailboxNotFound", message: "Mailbox nicht gefunden" } }] })
+    await expect(fetchBusy(konto("a@firma.test"), "t", von, bis, "Europe/Vienna")).rejects.toThrow(/ErrorMailboxNotFound/)
+  })
+
+  it("ohne Postfach-Adresse: Fehler statt leerer Liste", async () => {
+    const f = vi.spyOn(globalThis, "fetch")
+    await expect(fetchBusy(konto(null), "t", von, bis, "Europe/Vienna")).rejects.toThrow(/neu verbinden/)
+    expect(f).not.toHaveBeenCalled()
+  })
+})
+
+describe("Belegtzeiten von Google", () => {
+  const konto: CalendarAccountRow = {
+    id: "k", user_id: "u", provider: "google", account_email: "a@firma.test", access_token: "x", refresh_token: null,
+    token_expires_at: null, calendar_id: "primary", busy_enabled: true, write_enabled: true,
+  }
+  beforeEach(() => vi.restoreAllMocks())
+
+  it("liest belegte Zeiten", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify({ calendars: { primary: { busy: [{ start: "2026-12-01T09:00:00Z", end: "2026-12-01T10:00:00Z" }] } } })))
+    expect(await fetchBusy(konto, "t", new Date(), new Date(), "Europe/Vienna")).toHaveLength(1)
+  })
+
+  it("Kalender nicht lesbar: Fehler statt scheinbar frei", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify({ calendars: { primary: { errors: [{ reason: "notFound" }], busy: [] } } })))
+    await expect(fetchBusy(konto, "t", new Date(), new Date(), "Europe/Vienna")).rejects.toThrow(/notFound/)
   })
 })
