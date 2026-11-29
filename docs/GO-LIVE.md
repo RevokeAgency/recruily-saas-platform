@@ -4,6 +4,12 @@ Lebende Liste der Schritte, die beim Wechsel von **Test → Live** bzw. beim
 Umzug der Domain erledigt werden müssen. Beim tatsächlichen Launch Punkt für
 Punkt durchgehen.
 
+**Admin Center** *(seit 29.11.2026)*: `https://www.revetly.ai/admin/center`
+(Anmeldung wie `/admin`) prüft auf einen Klick Variablen, Migrationen, DNS,
+Stripe, Mistral, Kalender und Inhalte und zeigt je Punkt, ob er jetzt, nach
+der Firmengründung oder am Starttag dran ist. Was sich nicht prüfen lässt,
+steht dort als Liste zum Abhaken. Prüfungen: `lib/admin/center.ts`.
+
 ---
 
 ## 🕒 Warteliste vor dem Start *(seit 29.10.2026)*

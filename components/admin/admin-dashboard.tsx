@@ -1,6 +1,4 @@
-import Image from "next/image"
 import Link from "next/link"
-import type { LucideIcon } from "lucide-react"
 import {
   AlertTriangle,
   Briefcase,
@@ -19,7 +17,8 @@ import {
 } from "lucide-react"
 
 import { AdminBarChart } from "./admin-charts"
-import { AdminSignOut } from "./admin-signout"
+import { AdminHeader } from "./admin-header"
+import { Panel, Stat } from "./admin-ui"
 import type { CustomerRow, DbMetrics } from "@/lib/admin/metrics"
 import type { StripeMetrics } from "@/lib/admin/stripe-metrics"
 import { cn } from "@/lib/utils"
@@ -34,53 +33,6 @@ const eur = (cents: number | null | undefined) =>
   cents == null ? "–" : new Intl.NumberFormat("de-AT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(cents / 100)
 const date = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString("de-AT", { day: "2-digit", month: "2-digit", year: "2-digit" }) : "–"
-
-/** Kachel im Stil der StatCard aus dem App-Dashboard, mit fertig formatiertem Wert. */
-function Stat({
-  label,
-  value,
-  icon: Icon,
-  context,
-  tone = "green",
-  warn,
-}: {
-  label: string
-  value: string
-  icon: LucideIcon
-  context?: string
-  tone?: "green" | "cyan"
-  warn?: boolean
-}) {
-  const chip = warn
-    ? "bg-[rgba(245,158,11,.14)] text-[#B45309]"
-    : tone === "cyan"
-      ? "bg-[rgba(34,193,238,.12)] text-[var(--rv-cyan-deep)]"
-      : "bg-[var(--app-green-wash)] text-[var(--rv-green-deep)]"
-  return (
-    <div className="rounded-[20px] border border-[var(--app-line)] bg-card p-5 shadow-[var(--app-shadow-card)]">
-      <div className="flex items-center gap-2.5">
-        <span className={cn("flex h-8 w-8 flex-none items-center justify-center rounded-full", chip)}>
-          {warn ? <AlertTriangle className="h-[17px] w-[17px]" strokeWidth={2} /> : <Icon className="h-[17px] w-[17px]" strokeWidth={2} />}
-        </span>
-        <span className="text-[0.78rem] font-medium text-muted-foreground">{label}</span>
-      </div>
-      <p className="mt-4 text-[2.1rem] leading-none font-bold tracking-tight text-foreground tabular-nums">{value}</p>
-      {context && <p className="mt-2.5 text-xs text-muted-foreground tabular-nums">{context}</p>}
-    </div>
-  )
-}
-
-function Panel({ title, note, children, className }: { title: string; note?: string; children: React.ReactNode; className?: string }) {
-  return (
-    <section className={cn("rounded-[20px] border border-[var(--app-line)] bg-card p-5 shadow-[var(--app-shadow-card)]", className)}>
-      <div className="mb-3 flex items-baseline justify-between gap-3">
-        <h3 className="text-sm font-semibold text-foreground">{title}</h3>
-        {note && <span className="text-xs text-muted-foreground">{note}</span>}
-      </div>
-      {children}
-    </section>
-  )
-}
 
 /** Anteile als Balkenliste mit Zahl daneben: lesbar ohne Farbe und ohne Legende. */
 function Bars({ items, empty = "Noch keine Daten" }: { items: { label: string; count: number }[]; empty?: string }) {
@@ -130,22 +82,7 @@ export function AdminDashboard({
 
   return (
     <div className="min-h-screen bg-[var(--background)]">
-      <header className="border-b border-[var(--app-line)] bg-white/80 backdrop-blur">
-        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
-            <Image src="/revetly/logo-520.webp" alt="Revetly" width={116} height={28} className="h-7 w-auto" priority />
-            <span className="rounded-full bg-[var(--rv-ink)] px-2.5 py-0.5 text-[.7rem] font-bold tracking-[.08em] text-white uppercase">Admin</span>
-          </div>
-          <nav className="flex items-center gap-1 text-sm">
-            <Link href="/admin" className="rounded-full bg-[var(--rv-mist)] px-3.5 py-1.5 font-semibold text-foreground">Übersicht</Link>
-            <Link href="/admin/warteliste" className="rounded-full px-3.5 py-1.5 font-medium text-muted-foreground hover:text-foreground">Warteliste</Link>
-          </nav>
-          <div className="flex items-center gap-3">
-            <span className="hidden text-xs text-muted-foreground sm:inline">{email}</span>
-            <AdminSignOut />
-          </div>
-        </div>
-      </header>
+      <AdminHeader active="uebersicht" email={email} />
 
       <main className="mx-auto max-w-[1200px] px-4 pt-8 pb-16 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
