@@ -298,10 +298,10 @@ export function mailEnvChecks(env: Env): CenterCheck[] {
       detail: env.MAIL_FROM?.trim() || "Revetly <karriere@revetly.ai> (Standard)",
     },
     {
-      ...present(env, "LETTERMINT_WEBHOOK_SECRET", { name: "Zustellstatus (Lettermint-Webhook)", hint: "Webhook bei Lettermint auf /api/webhooks/lettermint anlegen und das Secret hier eintragen. Anleitung: docs/revy/ETAPPE-3.md." }),
+      ...present(env, "LETTERMINT_WEBHOOK_SECRET", { name: "Zustellstatus (Lettermint-Webhook)", hint: "Webhook bei Lettermint auf https://www.revetly.ai/api/webhooks/lettermint anlegen und das Secret hier eintragen. Anleitung: docs/revy/ETAPPE-3.md." }),
       ...(set(wh) && !wh!.startsWith("whsec_") ? { status: "warnung" as const, detail: "Gesetzt, beginnt aber nicht mit whsec_" } : {}),
     },
-    present(env, "INBOUND_WEBHOOK_SECRET", { name: "Bewerbungseingang (EmailConnect-Signatur)", hint: "Secret aus EmailConnect. Ohne ihn nimmt der Eingang Mails ungeprüft an." }),
+    present(env, "INBOUND_WEBHOOK_SECRET", { name: "Bewerbungseingang (EmailConnect-Signatur)", hint: "Secret aus dem Webhook bei EmailConnect. Ohne ihn lehnt der Eingang in Produktion jede Mail ab." }),
   ]
 }
 

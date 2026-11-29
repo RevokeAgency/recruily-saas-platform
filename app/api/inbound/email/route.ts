@@ -29,10 +29,15 @@ export async function POST(req: NextRequest) {
   // Read the raw body once — needed for HMAC verification.
   const rawBody = await req.text()
 
-  // Auth: verify EmailConnect's HMAC signature when a secret is configured.
-  // Without a secret (local/dev) we allow calls so the flow is testable with
-  // simulated JSON — but we log it loudly.
+  // Auth: verify EmailConnect's HMAC signature. Ohne Secret nur lokal und in
+  // Vorschauen offen, damit sich der Ablauf mit simuliertem JSON testen
+  // lässt. In Produktion lehnt der Eingang dann ab: Sonst könnte jeder
+  // gefälschte Bewerbungen einschleusen.
   const secret = process.env.INBOUND_WEBHOOK_SECRET
+  if (!secret && process.env.VERCEL_ENV === "production") {
+    console.error("[inbound] INBOUND_WEBHOOK_SECRET fehlt in Produktion, Anfrage abgelehnt")
+    return Response.json({ error: "inbound not configured" }, { status: 503 })
+  }
   if (secret) {
     const sig =
       req.headers.get("x-emailconnect-signature") ||
@@ -42,7 +47,7 @@ export async function POST(req: NextRequest) {
       return Response.json({ error: "invalid signature" }, { status: 401 })
     }
   } else {
-    console.warn("[inbound] INBOUND_WEBHOOK_SECRET not set — signature check skipped (dev only)")
+    console.warn("[inbound] INBOUND_WEBHOOK_SECRET nicht gesetzt, Signaturprüfung übersprungen (nur lokal und in Vorschauen)")
   }
 
   let raw: Record<string, unknown>

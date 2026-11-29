@@ -64,7 +64,7 @@ dieser Umgebung. Mailversand und Modelle sind in den Tests ersetzt.
 
 1. `scripts/041_revy_etappe3.sql` in Supabase einspielen (nach 040).
 2. **Lettermint → Webhooks:** neuen Webhook auf
-   `https://revetly.ai/api/webhooks/lettermint` anlegen, Ereignisse
+   `https://www.revetly.ai/api/webhooks/lettermint` anlegen (mit www, die Adresse ohne www leitet nur weiter), Ereignisse
    `message.delivered`, `message.hard_bounced`, `message.soft_bounced`,
    `message.failed`, `message.policy_rejected`, `message.suppressed`,
    `message.spam_complaint`.
