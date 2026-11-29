@@ -1,6 +1,8 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js"
 import { NextRequest, after } from "next/server"
 import { parseEmailConnectPayload, verifyEmailConnectSignature } from "@/lib/email/emailconnect"
+import { isLettermintInbound, parseLettermintInbound } from "@/lib/email/lettermint-inbound"
+import { verifyLettermintSignature } from "@/lib/email/lettermint-webhook"
 import { matchJobByKey, parseInboundRecipient } from "@/lib/email/routing"
 import { parseCvBuffer, isSupportedCvType, isUsableCandidate, isPdfFile, extractDocumentText } from "@/lib/cv-parse"
 import { findDuplicateInJob } from "@/lib/matching/duplicate"
@@ -29,25 +31,31 @@ export async function POST(req: NextRequest) {
   // Read the raw body once — needed for HMAC verification.
   const rawBody = await req.text()
 
-  // Auth: verify EmailConnect's HMAC signature. Ohne Secret nur lokal und in
-  // Vorschauen offen, damit sich der Ablauf mit simuliertem JSON testen
-  // lässt. In Produktion lehnt der Eingang dann ab: Sonst könnte jeder
-  // gefälschte Bewerbungen einschleusen.
-  const secret = process.env.INBOUND_WEBHOOK_SECRET
+  // Zwei Empfangsdienste, erkannt am Signatur-Kopf:
+  //   Lettermint   X-Lettermint-Signature, Secret LETTERMINT_INBOUND_WEBHOOK_SECRET
+  //   EmailConnect x-emailconnect-signature, Secret INBOUND_WEBHOOK_SECRET
+  // Ohne passendes Secret nur lokal und in Vorschauen offen, damit sich der
+  // Ablauf mit simuliertem JSON testen lässt. In Produktion lehnt der Eingang
+  // dann ab: Sonst könnte jeder gefälschte Bewerbungen einschleusen.
+  const lmSignature = req.headers.get("x-lettermint-signature")
+  const viaLettermint = lmSignature != null
+  const secret = viaLettermint ? process.env.LETTERMINT_INBOUND_WEBHOOK_SECRET : process.env.INBOUND_WEBHOOK_SECRET
   if (!secret && process.env.VERCEL_ENV === "production") {
-    console.error("[inbound] INBOUND_WEBHOOK_SECRET fehlt in Produktion, Anfrage abgelehnt")
+    console.error(`[inbound] Secret für ${viaLettermint ? "Lettermint" : "EmailConnect"} fehlt in Produktion, Anfrage abgelehnt`)
     return Response.json({ error: "inbound not configured" }, { status: 503 })
   }
   if (secret) {
-    const sig =
-      req.headers.get("x-emailconnect-signature") ||
-      req.headers.get("x-signature") ||
-      req.headers.get("x-webhook-signature")
-    if (!verifyEmailConnectSignature(rawBody, sig, secret)) {
-      return Response.json({ error: "invalid signature" }, { status: 401 })
-    }
+    const ok = viaLettermint
+      ? verifyLettermintSignature({ secret, rawBody, signature: lmSignature, deliveryHeader: req.headers.get("x-lettermint-delivery") })
+      : verifyEmailConnectSignature(
+          rawBody,
+          req.headers.get("x-emailconnect-signature") || req.headers.get("x-signature") || req.headers.get("x-webhook-signature"),
+          secret,
+        )
+    // 401 löst bei Lettermint keine Wiederholung aus, das ist hier gewollt.
+    if (!ok) return Response.json({ error: "invalid signature" }, { status: 401 })
   } else {
-    console.warn("[inbound] INBOUND_WEBHOOK_SECRET nicht gesetzt, Signaturprüfung übersprungen (nur lokal und in Vorschauen)")
+    console.warn("[inbound] Kein Secret gesetzt, Signaturprüfung übersprungen (nur lokal und in Vorschauen)")
   }
 
   let raw: Record<string, unknown>
@@ -61,7 +69,13 @@ export async function POST(req: NextRequest) {
   let emailRowId: string | null = null
 
   try {
-    const email = parseEmailConnectPayload(raw)
+    // Lettermint schickt über denselben Webhook auch andere Ereignisse
+    // (etwa inbound.rejected). Nur echte eingehende Mails verarbeiten.
+    if (viaLettermint && !isLettermintInbound(raw)) {
+      console.info(`[inbound] Lettermint-Ereignis ${String(raw.event)} ignoriert`)
+      return Response.json({ success: true, status: "ignored" })
+    }
+    const email = viaLettermint || isLettermintInbound(raw) ? parseLettermintInbound(raw) : parseEmailConnectPayload(raw)
     const { customerSlug, jobId, jobKey } = parseInboundRecipient(email.to)
 
     // Resolve the customer (by slug) and the job (by UUID) independently.

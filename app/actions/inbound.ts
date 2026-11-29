@@ -1,7 +1,7 @@
 'use server'
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
-import { parseEmailConnectPayload } from '@/lib/email/emailconnect'
+import { parseStoredInbound } from '@/lib/email/lettermint-inbound'
 import { loadInboundAttachment } from '@/lib/email/attachments'
 import { parseCvBuffer, isSupportedCvType, isUsableCandidate, extractDocumentText } from '@/lib/cv-parse'
 import { duplicateMessage, findDuplicateInJob } from '@/lib/matching/duplicate'
@@ -32,7 +32,7 @@ export async function assignInboundEmail(
     .from('jobs').select('id').eq('id', jobId).eq('user_id', ownerId).single()
   if (!job) return { ok: false, error: 'Job nicht gefunden' }
 
-  const email = parseEmailConnectPayload((row.raw as Record<string, unknown>) || {})
+  const email = await parseStoredInbound(row.raw ?? {})
   const cvAtt = email.attachments.find(
     (a) => isSupportedCvType(a.mimeType, a.filename) && a.virusScan !== 'infected',
   )

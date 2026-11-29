@@ -1,6 +1,6 @@
 /**
- * Provider-agnostic inbound-email shape. Every provider adapter (currently
- * EmailConnect.eu) maps its webhook JSON to this type, so the rest of the
+ * Provider-agnostic inbound-email shape. Every provider adapter (Lettermint,
+ * lib/email/lettermint-inbound.ts, and EmailConnect.eu) maps its webhook JSON to this type, so the rest of the
  * pipeline never depends on a specific provider. Swapping/confirming the
  * provider = editing one adapter file.
  */

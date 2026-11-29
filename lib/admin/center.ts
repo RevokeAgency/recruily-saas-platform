@@ -301,7 +301,22 @@ export function mailEnvChecks(env: Env): CenterCheck[] {
       ...present(env, "LETTERMINT_WEBHOOK_SECRET", { name: "Zustellstatus (Lettermint-Webhook)", hint: "Webhook bei Lettermint auf https://www.revetly.ai/api/webhooks/lettermint anlegen und das Secret hier eintragen. Anleitung: docs/revy/ETAPPE-3.md." }),
       ...(set(wh) && !wh!.startsWith("whsec_") ? { status: "warnung" as const, detail: "Gesetzt, beginnt aber nicht mit whsec_" } : {}),
     },
-    present(env, "INBOUND_WEBHOOK_SECRET", { name: "Bewerbungseingang (EmailConnect-Signatur)", hint: "Secret aus dem Webhook bei EmailConnect. Ohne ihn lehnt der Eingang in Produktion jede Mail ab." }),
+    set(env.LETTERMINT_INBOUND_WEBHOOK_SECRET) || set(env.INBOUND_WEBHOOK_SECRET)
+      ? {
+          id: "inbound_secret",
+          name: "Bewerbungseingang (Signatur)",
+          phase: "jetzt",
+          status: "ok",
+          detail: set(env.LETTERMINT_INBOUND_WEBHOOK_SECRET) ? "Lettermint-Secret gesetzt" : "Nur EmailConnect-Secret gesetzt",
+        }
+      : {
+          id: "inbound_secret",
+          name: "Bewerbungseingang (Signatur)",
+          phase: "jetzt",
+          status: "offen",
+          detail: "LETTERMINT_INBOUND_WEBHOOK_SECRET fehlt",
+          hint: "Secret aus dem Webhook der Empfangs-Route bei Lettermint. Ohne ihn lehnt der Eingang in Produktion jede Mail ab.",
+        },
   ]
 }
 
@@ -330,7 +345,16 @@ async function dnsChecks(deps: CenterDeps): Promise<CenterCheck[]> {
   const probe = `probe-${randomBytes(4).toString("hex")}.${domain}`
   try {
     const mx = await deps.resolveMx(probe)
-    out.push({ id: "wildcard_mx", name: "Bewerbungen per Mail (Wildcard-MX)", phase: "jetzt", status: mx.length ? "ok" : "offen", detail: mx.length ? `*.${domain} zeigt auf ${mx.map((m) => m.exchange).join(", ")}` : "Kein Eintrag" })
+    const ziel = mx.map((m) => m.exchange).join(", ")
+    const lettermint = mx.some((m) => /lettermint\.(mx|co)$/i.test(m.exchange.replace(/\.$/, "")))
+    out.push({
+      id: "wildcard_mx",
+      name: "Bewerbungen per Mail (Wildcard-MX)",
+      phase: "jetzt",
+      status: !mx.length ? "offen" : lettermint || set(deps.env.INBOUND_WEBHOOK_SECRET) ? "ok" : "warnung",
+      detail: mx.length ? `*.${domain} zeigt auf ${ziel}` : "Kein Eintrag",
+      ...(mx.length && !lettermint && !set(deps.env.INBOUND_WEBHOOK_SECRET) ? { hint: "Zeigt nicht auf Lettermint (lettermint.mx)." } : {}),
+    })
   } catch {
     out.push({
       id: "wildcard_mx",
@@ -338,7 +362,7 @@ async function dnsChecks(deps: CenterDeps): Promise<CenterCheck[]> {
       phase: "jetzt",
       status: "offen",
       detail: `Kein MX für *.${domain}`,
-      hint: `In Cloudflare einen MX-Eintrag für *.${domain} auf EmailConnect setzen. Ohne ihn kommen Bewerbungen an stelle@kunde.${domain} nicht an.`,
+      hint: `In Cloudflare einen MX-Eintrag mit Name * und Wert lettermint.mx (Priorität 10) anlegen. Ohne ihn kommen Bewerbungen an stelle@kunde.${domain} nicht an.`,
     })
   }
   return out

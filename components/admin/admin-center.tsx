@@ -34,7 +34,7 @@ interface Manuell {
 export const VON_HAND: Manuell[] = [
   { id: "vercel_pro", name: "Vercel auf Pro", hint: "Der Hobby-Tarif ist nur für private, nicht kommerzielle Nutzung.", phase: "jetzt" },
   { id: "supabase_pro", name: "Supabase auf Pro", hint: "Tägliche Backups, kein Pausieren bei Inaktivität.", phase: "jetzt" },
-  { id: "lettermint_plan", name: "Lettermint auf bezahltem Plan", hint: "Der Free-Plan hat 300 Mails im Monat für alles.", phase: "jetzt" },
+  { id: "lettermint_plan", name: "Lettermint auf bezahltem Plan", hint: "Mindestens Starter: Der Free-Plan hat 300 Mails im Monat, Bewerbungen per Mail gibt es erst ab Starter.", phase: "jetzt" },
   { id: "mistral_limit", name: "Mistral: Guthaben und Ausgabenlimit", hint: "Damit das Matching nicht mitten im Betrieb stehen bleibt.", phase: "jetzt" },
   { id: "supabase_urls", name: "Supabase Auth: Site URL und Redirect URLs", hint: "Beide auf https://www.revetly.ai.", phase: "jetzt" },
   { id: "cloudflare_mail", name: "Cloudflare: Weiterleitung für support@ und admin@", hint: "Sonst kommen Support-Anfragen und „Passwort vergessen“ nicht an.", phase: "jetzt" },
@@ -43,7 +43,7 @@ export const VON_HAND: Manuell[] = [
   { id: "google_pruefung", name: "Google: Prüfung der App abgeschlossen", hint: "Bis dahin Hinweis „nicht überprüft“ und höchstens 100 Konten.", phase: "jetzt" },
   { id: "ms_herausgeber", name: "Microsoft: verifizierter Herausgeber", hint: "Sonst muss in vielen Firmen die IT die App freigeben.", phase: "jetzt" },
   { id: "ms_secret", name: "Microsoft: Ablaufdatum des Geheimnisses vorgemerkt", hint: "Höchstens 24 Monate, danach schlagen alle Verbindungen fehl.", phase: "jetzt" },
-  { id: "avv", name: "Verträge zur Auftragsverarbeitung", hint: "Mistral, Lettermint, Supabase, Vercel, EmailConnect, auf die Firma.", phase: "firma" },
+  { id: "avv", name: "Verträge zur Auftragsverarbeitung", hint: "Mistral, Lettermint, Supabase, Vercel, auf die Firma.", phase: "firma" },
   { id: "recht", name: "Rechtstexte juristisch geprüft", hint: "Impressum, Datenschutz, AGB, Einwilligung zum Lernen pro Konto.", phase: "firma" },
   { id: "stripe_testkauf", name: "Stripe: Testkauf live", hint: "Einmal mit österreichischer Adresse, einmal mit EU-UID (Reverse Charge).", phase: "firma" },
   { id: "warteliste_mail", name: "Warteliste angeschrieben", hint: "/admin/warteliste: Testmail, dann an alle Bestätigten.", phase: "start" },

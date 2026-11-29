@@ -142,9 +142,11 @@ describe("Admin Center", () => {
     const r = await runAdminCenter(deps())
     expect(find(r, "mx")).toMatchObject({ status: "ok" })
     expect(find(r, "dmarc")).toMatchObject({ status: "ok" })
-    expect(find(r, "wildcard_mx")).toMatchObject({ status: "offen", hint: expect.stringMatching(/EmailConnect/) })
-    const mit = await runAdminCenter(deps({ resolveMx: async () => [{ exchange: "mx.emailconnect.eu", priority: 10 }] }))
+    expect(find(r, "wildcard_mx")).toMatchObject({ status: "offen", hint: expect.stringMatching(/lettermint\.mx/) })
+    const mit = await runAdminCenter(deps({ resolveMx: async () => [{ exchange: "lettermint.mx", priority: 10 }] }))
     expect(find(mit, "wildcard_mx")).toMatchObject({ status: "ok" })
+    const fremd = await runAdminCenter(deps({ env: env({ INBOUND_WEBHOOK_SECRET: undefined }), resolveMx: async () => [{ exchange: "mx.anderswo.test", priority: 10 }] }))
+    expect(find(fremd, "wildcard_mx")).toMatchObject({ status: "warnung" })
   })
 
   it("Stripe: Testmodus wartet auf die Firma, Webhook geprüft, Konto und Steuer", async () => {

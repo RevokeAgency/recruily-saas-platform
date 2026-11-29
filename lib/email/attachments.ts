@@ -9,7 +9,10 @@ export async function loadInboundAttachment(att: InboundAttachment): Promise<Buf
   try {
     if (att.contentBase64) return Buffer.from(att.contentBase64, "base64")
     if (att.downloadUrl) {
-      const res = await fetch(att.downloadUrl)
+      // Nur https: Die Adresse kommt aus einem signierten Webhook, trotzdem
+      // keine Abrufe ins interne Netz über http oder andere Schemata.
+      if (!/^https:\/\//i.test(att.downloadUrl)) return null
+      const res = await fetch(att.downloadUrl, { redirect: "error" })
       if (!res.ok) return null
       return Buffer.from(await res.arrayBuffer())
     }

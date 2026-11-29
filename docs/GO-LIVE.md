@@ -132,18 +132,29 @@ Noch auf die Hauptadresse umzustellen:
       (`smtp.lettermint.co`, Port 465, Benutzer `lettermint`, Projekt-Token).
       Passwort-Reset live getestet. Rate Limit unter Authentication → Rate
       Limits bei Bedarf erhöhen.
-- [ ] **EmailConnect / Inbound**: Bewerbungsadressen haben das Format
-      `stelle@kunde.revetly.ai`. Dafür im DNS einen **Wildcard-MX**
-      `*.revetly.ai` auf EmailConnect setzen und bei EmailConnect klären, dass
-      Mails an **beliebige Subdomains** angenommen und an
-      `/api/inbound/email` weitergeleitet werden. Der MX von `revetly.ai`
-      selbst bleibt davon unberührt (eigene Postfächer wie hallo@).
+- [ ] **Bewerbungen per Mail über Lettermint** *(seit 29.11.2026 statt
+      EmailConnect)*: Bewerbungsadressen haben das Format
+      `stelle@kunde.revetly.ai`. Schritte:
+      1. Lettermint → Projekt → Route vom Typ Inbound anlegen, unter
+         Settings bei „Catch-all domain“ `*.revetly.ai` eintragen,
+         Anhänge „Inline“ (Base64), damit eine Mail auch später noch von
+         Hand zugeordnet werden kann (signierte Adressen laufen nach 28
+         Tagen ab).
+      2. Cloudflare DNS: MX, Name `*`, Wert `lettermint.mx`, Priorität 10.
+         Die MX-Einträge von `revetly.ai` selbst (Cloudflare Email Routing
+         für hallo@ und support@) bleiben unberührt.
+      3. In Lettermint auf Verify klicken.
+      4. Webhook der Route auf `https://www.revetly.ai/api/inbound/email`
+         mit dem Ereignis `message.inbound`, Secret als
+         `LETTERMINT_INBOUND_WEBHOOK_SECRET` (Sensitive) in Vercel.
+      5. Test: Mail mit PDF-Lebenslauf an die Adresse einer Stelle.
+      Inbound gibt es bei Lettermint ab dem Plan Starter. Ohne Secret lehnt
+      der Eingang in Produktion jede Mail ab. Subdomains mit eigenen Einträgen
+      (www, app …) sind als Kurznamen gesperrt, siehe Migration 034.
       *Stand 29.10.2026:* `hallo@revetly.ai` läuft über Cloudflare Email
       Routing (MX `route*.mx.cloudflare.net`) als Weiterleitung. DMARC steht
       auf `p=reject`: Antworten **als** `hallo@` nur über einen Dienst mit
       SPF/DKIM für `revetly.ai` verschicken, nicht direkt aus Gmail.
-      Subdomains mit eigenen Einträgen (www, app …) sind als Kurznamen
-      gesperrt, siehe Migration 034.
 - [x] **Lettermint** *(29.10.2026)*: Absenderdomain `revetly.ai` verifiziert (DKIM, Return-Path,
       DMARC `p=reject`). Wichtig: bei Lettermint `revetly.ai` ohne www, sonst
       lehnt Lettermint den Absender `@revetly.ai` ab. Damit
@@ -336,7 +347,9 @@ Supabase eingespielt. Reihenfolge egal, alle additiv:
 - [ ] `RATE_LIMIT_SALT` — Pfeffer für die Pseudonymisierung der IP-Adressen im
       Missbrauchsschutz. Ohne ihn werden Adressen zwar gehasht, ließen sich aber
       mit dem IPv4-Raum durchprobieren. `openssl rand -hex 16`.
-- [ ] `INBOUND_WEBHOOK_SECRET` (EmailConnect-Signatur)
+- [ ] `LETTERMINT_INBOUND_WEBHOOK_SECRET`: Secret des Webhooks der Inbound-Route
+      bei Lettermint (Bewerbungen per Mail). `INBOUND_WEBHOOK_SECRET` braucht es nur,
+      falls doch EmailConnect genutzt wird.
 - [ ] `NEXT_PUBLIC_LAUNCH_MODE`, `LAUNCH_PREVIEW_TOKEN`, `WAITLIST_SECRET`,
       `WAITLIST_NOTIFY_EMAIL`: nur für die Warteliste vor dem Start, siehe
       Abschnitt „Warteliste vor dem Start“ oben.
@@ -424,7 +437,7 @@ Supabase eingespielt. Reihenfolge egal, alle additiv:
       Bestätigen → Datensatz + Storage weg.
 - [ ] **AVV mit Lettermint abschließen** und in die Auftragsverarbeiter-Liste
       aufnehmen. Damit liegt auch der Mailkanal in der EU.
-- [ ] **AVV mit Vercel, Supabase und EmailConnect abschließen** und in die
+- [ ] **AVV mit Vercel und Supabase abschließen** und in die
       Auftragsverarbeiter-Liste aufnehmen. Für Vercel (USA) prüfen, ob die
       Zertifizierung nach dem EU-US Data Privacy Framework aktuell ist
       (dataprivacyframework.gov); darauf stützt sich die Datenschutzerklärung.

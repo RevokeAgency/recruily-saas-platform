@@ -640,7 +640,7 @@ ausdrücklich kurz).
 - Rennbedingung: Legt dasselbe Konto im selben Augenblick zwei Stellen mit
   gleichem Adressnamen an, schlägt die zweite am eindeutigen Index fehl und
   muss erneut gespeichert werden. In der Praxis nicht zu erwarten.
-- DNS: Wildcard-MX `*.revetly.ai` auf EmailConnect, siehe GO-LIVE.
+- DNS: Wildcard-MX `*.revetly.ai` auf Lettermint (`lettermint.mx`, seit 29.11.2026 statt EmailConnect), siehe GO-LIVE.
 
 ## Teamzugänge (Oktober 2026, Migration 035)
 
