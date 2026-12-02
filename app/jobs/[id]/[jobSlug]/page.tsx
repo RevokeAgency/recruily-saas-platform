@@ -82,9 +82,17 @@ export async function generateMetadata(
 }
 
 export default async function PublicJobPage(
-  { params }: { params: Promise<{ id: string; jobSlug: string }> },
+  { params, searchParams }: {
+    params: Promise<{ id: string; jobSlug: string }>
+    searchParams: Promise<Record<string, string | string[] | undefined>>
+  },
 ) {
   const { id: customerSlug, jobSlug } = await params
+  // Herkunft für die Auswertung: ?quelle=indeed aus dem Feed oder einem Link,
+  // utm_source etwa von Google for Jobs. Geprüft wird erst beim Speichern.
+  const sp = await searchParams
+  const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? null
+  const quelle = (first(sp.quelle) ?? first(sp.utm_source))?.slice(0, 60) ?? null
   const res = await resolve(customerSlug, jobSlug)
   if (!res) notFound()
 
@@ -103,7 +111,7 @@ export default async function PublicJobPage(
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
         />
       )}
-      <PublicJobView job={res.job} logoUrl={res.logoUrl} />
+      <PublicJobView job={res.job} logoUrl={res.logoUrl} quelle={quelle} />
     </>
   )
 }

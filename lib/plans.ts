@@ -232,6 +232,8 @@ export const FEATURE_MIN_PLAN = {
   report: 'growth',
   /** Revy, der Assistent im Chat (docs/revy/PLAN.md). */
   revy: 'growth',
+  /** Stellen über den Feed auf kostenlosen Jobbörsen (lib/jobs/feed.ts). */
+  job_feed: 'starter',
 } as const satisfies Record<string, PlanId>
 
 // ─────────────────────────────────────────────────────────────────────────────

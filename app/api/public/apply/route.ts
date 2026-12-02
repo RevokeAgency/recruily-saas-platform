@@ -10,6 +10,8 @@ import { extractCandidatePhoto } from "@/lib/cv-photo"
 import { sendApplicationReceived } from "@/lib/email/send"
 import { captureAndNotify } from "@/lib/monitoring/capture"
 import { findDuplicateInJob } from "@/lib/matching/duplicate"
+import { resolveQuelle } from "@/lib/jobs/feed"
+import { SITE_URL } from "@/lib/site"
 import {
   consumeRateLimit,
   emailKey,
@@ -57,6 +59,12 @@ export async function POST(req: NextRequest) {
     const talentPool = form.get("talentPool") === "1"
     const cvFile = form.get("cv") as File | null
     const coverFile = form.get("cover") as File | null
+    // Herkunft (lib/jobs/feed.ts): nur bekannte Kennungen, nie freier Text.
+    const quelle = resolveQuelle({
+      quelle: (form.get("quelle") as string | null) ?? null,
+      referrer: (form.get("referrer") as string | null) ?? null,
+      ownHost: new URL(SITE_URL).hostname,
+    })
 
     if (!jobId || !cvFile) {
       return Response.json({ error: "Lebenslauf und Job sind erforderlich" }, { status: 400 })
@@ -262,6 +270,12 @@ export async function POST(req: NextRequest) {
     // Tag the source for the activity feed. Best-effort (migration 013).
     await supabase.from("job_candidates").update({ source: "public_page" }).eq("id", link.id)
       .then(({ error }) => { if (error) console.error("[apply] source skipped:", error.message) })
+    // Herkunft für die Auswertung je Quelle, eigenes Update: Ohne Migration
+    // 043 fehlt die Spalte, der Rest der Bewerbung bleibt davon unberührt.
+    if (quelle) {
+      await supabase.from("job_candidates").update({ source_channel: quelle }).eq("id", link.id)
+        .then(({ error }) => { if (error) console.error("[apply] source_channel skipped:", error.message) })
+    }
 
     // Score after the response — after() ensures the work survives on
     // serverless (fire-and-forget got killed and left "analyzing" forever).

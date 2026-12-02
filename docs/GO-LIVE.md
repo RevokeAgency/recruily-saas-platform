@@ -413,6 +413,9 @@ Supabase eingespielt. Reihenfolge egal, alle additiv:
       Fingerabdrucks).
 - [ ] `LETTERMINT_WEBHOOK_SECRET`: Secret des Lettermint-Webhooks für den
       Zustellstatus von Revy (beginnt mit `whsec_`).
+- [ ] `JOB_FEED_BOARDS` *(optional)*: Börsen, die den Stellen-Feed angenommen haben,
+      kommagetrennt (`indeed,jooble,adzuna,careerjet,talent`). Steuert nur die
+      Anzeige für Kunden, der Feed selbst ist immer erreichbar.
 - [ ] `REVY_SEND_INTERVAL_SECONDS` *(optional)*: Abstand zwischen zwei Mails
       eines Revy-Stapels, Standard 10.
 - [ ] `AI_MODEL_AGENT_PLAN` / `AI_MODEL_AGENT_WRITE` *(optional)*: Modelle für
@@ -483,6 +486,10 @@ Supabase eingespielt. Reihenfolge egal, alle additiv:
       Terminvorschläge mit Buchungslink. Erlaubt die Art `termin` für
       Stapel und merkt sich Terminart und Buchungslink. Nach 041 einspielen.
       Lokal getestet. Details in `scripts/042_revy_etappe4.md`.
+- [ ] `scripts/043_job_feed.sql` *(neu, 02.12.2026)*: **Jobbörsen und Herkunft.**
+      Freigabe je Stelle für den Feed (`jobs.feed_enabled`) und Quelle je
+      Bewerbung (`job_candidates.source_channel`). Danach Feed bei den Börsen
+      einreichen und `JOB_FEED_BOARDS` setzen. Details in `docs/JOBBOERSEN.md`.
 - [ ] **Entscheiden, ob die Beispiele für das gemeinsame Modell gelöscht
       werden** (auskommentierter Schritt am Ende von 029). Das gemeinsame
       Training ist abgeschaltet, der Export antwortet mit 403.

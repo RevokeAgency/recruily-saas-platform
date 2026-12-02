@@ -36,20 +36,20 @@ const COUNTRIES: Array<[RegExp, string]> = [
   [/schweiz|switzerland|zürich|zurich|\bbern\b|basel|genf|lausanne|luzern/i, "CH"],
 ]
 
-function countryOf(location: string | null): string | null {
+export function countryOf(location: string | null): string | null {
   if (!location) return null
   for (const [re, code] of COUNTRIES) if (re.test(location)) return code
   return null
 }
 
-const REMOTE = /remote|homeoffice|home-office|home office|ortsunabhängig/i
+export const REMOTE = /remote|homeoffice|home-office|home office|ortsunabhängig/i
 
 function escapeHtml(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
 }
 
 /** Google erwartet die Beschreibung als HTML. Absätze aus Leerzeilen, Zeilenumbrüche als <br>. */
-function descriptionHtml(text: string): string {
+export function descriptionHtml(text: string): string {
   return text
     .trim()
     .split(/\n{2,}/)

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useCallback } from "react"
+import { useState, useCallback, useEffect } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -71,7 +71,30 @@ function PoweredBy() {
   )
 }
 
-export function PublicJobView({ job, logoUrl }: { job: PublicJob; logoUrl: string | null }) {
+/**
+ * Herkunft der Bewerbung (lib/jobs/feed.ts): Kennung aus dem Link, für diese
+ * Stelle im Tab gemerkt, damit sie auch nach einem Neuladen noch zählt.
+ * Ohne Kennung zählt auf dem Server der Verweis (document.referrer).
+ */
+function useQuelle(jobId: string, ausLink: string | null | undefined): string | null {
+  const [quelle, setQuelle] = useState<string | null>(ausLink ?? null)
+  useEffect(() => {
+    const key = `rv-quelle-${jobId}`
+    try {
+      if (ausLink) window.sessionStorage.setItem(key, ausLink)
+      else {
+        const gemerkt = window.sessionStorage.getItem(key)
+        if (gemerkt) setQuelle(gemerkt)
+      }
+    } catch {
+      /* privates Fenster: dann nur aus dem Link */
+    }
+  }, [jobId, ausLink])
+  return quelle
+}
+
+export function PublicJobView({ job, logoUrl, quelle: quelleAusLink }: { job: PublicJob; logoUrl: string | null; quelle?: string | null }) {
+  const quelle = useQuelle(job.id, quelleAusLink)
   const closed = !job.is_active
 
   const [firstName, setFirstName] = useState("")
@@ -153,6 +176,8 @@ export function PublicJobView({ job, logoUrl }: { job: PublicJob; logoUrl: strin
       fd.append("phone", phone)
       fd.append("message", message)
       fd.append("talentPool", talentPool ? "1" : "0")
+      if (quelle) fd.append("quelle", quelle)
+      if (document.referrer) fd.append("referrer", document.referrer.slice(0, 500))
       if (cvFile) fd.append("cv", cvFile)
       if (coverFile) fd.append("cover", coverFile)
 
