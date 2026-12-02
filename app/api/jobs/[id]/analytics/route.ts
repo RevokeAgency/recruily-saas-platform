@@ -1,4 +1,3 @@
-import { quelleLabel } from "@/lib/jobs/feed"
 import { requireFeature } from "@/lib/quota"
 import { createClient } from "@/lib/supabase/server"
 import { getWorkspace } from "@/lib/workspace"
@@ -120,12 +119,7 @@ export async function GET(
       ? Math.round(interviewed.reduce((sum, c) => sum + c.interview_score, 0) / interviewedCount)
       : 0
 
-    // Herkunft je Bewerbung (Migration 013 und 043). Eigene Abfrage, damit
-    // eine fehlende Spalte die übrige Auswertung nicht kippt.
-    const bySource = await sourceBreakdown(supabase, jobId, ownerId, candidates)
-
     return Response.json({
-      bySource,
       totalCandidates,
       scoredCandidates: scoredCandidates.length,
       avgScore,
@@ -140,51 +134,4 @@ export async function GET(
     console.error("Error in job analytics API:", error)
     return Response.json({ error: "Internal server error" }, { status: 500 })
   }
-}
-
-const WEITER = new Set(["shortlisted", "interviewed", "offered", "hired"])
-
-interface SourceRow {
-  key: string
-  label: string
-  count: number
-  avgScore: number | null
-  progressed: number
-}
-
-/** Bewerbungen je Quelle: Anzahl, Durchschnittsscore, wie viele weitergekommen sind. */
-async function sourceBreakdown(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  jobId: string,
-  ownerId: string,
-  candidates: Array<{ id: string; status: string; match_score: number | null }>,
-): Promise<SourceRow[]> {
-  let { data, error } = await supabase
-    .from("job_candidates").select("id, source, source_channel").eq("job_id", jobId).eq("user_id", ownerId)
-  if (error && /source_channel/.test(error.message)) {
-    ;({ data, error } = await supabase
-      .from("job_candidates").select("id, source").eq("job_id", jobId).eq("user_id", ownerId) as unknown as { data: typeof data; error: typeof error })
-  }
-  if (error || !data) return []
-  const herkunft = new Map((data as Array<{ id: string; source?: string | null; source_channel?: string | null }>).map((r) => [r.id, r]))
-  const groups = new Map<string, { label: string; scores: number[]; count: number; progressed: number }>()
-  for (const c of candidates) {
-    const h = herkunft.get(c.id)
-    const label = quelleLabel(h?.source_channel ?? null, h?.source ?? null)
-    const key = h?.source_channel ?? `weg:${h?.source ?? "unbekannt"}`
-    const g = groups.get(key) ?? { label, scores: [], count: 0, progressed: 0 }
-    g.count++
-    if (c.match_score != null) g.scores.push(c.match_score)
-    if (WEITER.has(c.status)) g.progressed++
-    groups.set(key, g)
-  }
-  return [...groups.entries()]
-    .map(([key, g]) => ({
-      key,
-      label: g.label,
-      count: g.count,
-      avgScore: g.scores.length ? Math.round(g.scores.reduce((a, b) => a + b, 0) / g.scores.length) : null,
-      progressed: g.progressed,
-    }))
-    .sort((a, b) => b.count - a.count)
 }

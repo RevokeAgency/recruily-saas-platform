@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest"
 
-import { jobPostingJsonLd, parseSalary } from "@/lib/seo/job-posting"
+import { parseSalary, toCanonical, toJsonLd, type JobRow } from "@/lib/jobs/canonical"
+
+// Früher lib/seo/job-posting.ts; seit Outbound Etappe 1 über das kanonische Modell.
+const jobPostingJsonLd = (row: JobRow, opts: { url: string }) => toJsonLd(toCanonical(row, { url: opts.url, now: new Date("2026-10-01T00:00:00Z") }))
 
 // Die Daten sind bewusst lose typisiert (schema.org), im Test reicht ein Index-Zugriff.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -24,7 +27,7 @@ describe("parseSalary", () => {
 })
 
 describe("jobPostingJsonLd", () => {
-  const base = {
+  const base: JobRow = {
     id: "j1", title: "Frontend Dev", company: "Muster GmbH", description: "Wir suchen dich.\n\n- <b>React</b>",
     location: "Wien", employment_type: "full-time", is_active: true, created_at: "2026-09-20T10:00:00Z",
   }

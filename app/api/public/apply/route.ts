@@ -10,7 +10,7 @@ import { extractCandidatePhoto } from "@/lib/cv-photo"
 import { sendApplicationReceived } from "@/lib/email/send"
 import { captureAndNotify } from "@/lib/monitoring/capture"
 import { findDuplicateInJob } from "@/lib/matching/duplicate"
-import { resolveQuelle } from "@/lib/jobs/feed"
+import { resolveQuelle } from "@/lib/jobs/attribution"
 import { SITE_URL } from "@/lib/site"
 import {
   consumeRateLimit,
@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
     const talentPool = form.get("talentPool") === "1"
     const cvFile = form.get("cv") as File | null
     const coverFile = form.get("cover") as File | null
-    // Herkunft (lib/jobs/feed.ts): nur bekannte Kennungen, nie freier Text.
+    // Herkunft (lib/jobs/attribution.ts): nur bekannte Kennungen, nie freier Text.
     const quelle = resolveQuelle({
       quelle: (form.get("quelle") as string | null) ?? null,
       referrer: (form.get("referrer") as string | null) ?? null,

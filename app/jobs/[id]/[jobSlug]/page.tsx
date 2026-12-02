@@ -3,7 +3,7 @@ import { notFound } from "next/navigation"
 import { createClient } from "@supabase/supabase-js"
 import { PublicJobView, type PublicJob } from "@/components/public/public-job"
 import { jobDescription } from "@/lib/seo/job-description"
-import { jobPostingJsonLd } from "@/lib/seo/job-posting"
+import { toCanonical, toJsonLd, type CanonicalJob, type JobRow } from "@/lib/jobs/canonical"
 import { absoluteUrl } from "@/lib/site"
 import { fitTitle, OG_IMAGE } from "@/lib/seo/page-metadata"
 
@@ -24,7 +24,7 @@ function anonClient() {
 async function resolve(
   customerSlug: string,
   jobSlug: string,
-): Promise<{ job: PublicJob; logoUrl: string | null; createdAt: string | null } | null> {
+): Promise<{ job: PublicJob; logoUrl: string | null; canonical: CanonicalJob } | null> {
   const supabase = anonClient()
   const { data, error } = await supabase.rpc("public_job_by_slug", {
     p_customer_slug: customerSlug,
@@ -33,6 +33,12 @@ async function resolve(
   if (error || !data) return null
 
   const d = data as Record<string, unknown>
+  // Kanonische Darstellung (lib/jobs/canonical.ts): Quelle für JSON-LD und
+  // dafür, ob die Stelle veröffentlicht und noch gültig ist.
+  const canonical = toCanonical(d as unknown as JobRow, {
+    url: absoluteUrl(`/jobs/${customerSlug}/${jobSlug}`),
+    logoUrl: (d.logo_url as string) ?? null,
+  })
   return {
     job: {
       id: d.id as string,
@@ -48,8 +54,7 @@ async function resolve(
       is_active: Boolean(d.is_active),
     },
     logoUrl: (d.logo_url as string) ?? null,
-    // Seit Migration 031 liefert die Abfrage das Veröffentlichungsdatum mit.
-    createdAt: (d.created_at as string) ?? null,
+    canonical,
   }
 }
 
@@ -76,8 +81,8 @@ export async function generateMetadata(
       description,
       images: [OG_IMAGE],
     },
-    // Geschlossene Stellen raus aus dem Index, wie Google es für Jobs verlangt.
-    ...(res.job.is_active ? {} : { robots: { index: false, follow: false } }),
+    // Geschlossene und abgelaufene Stellen raus aus dem Index, wie Google es für Jobs verlangt.
+    ...(res.canonical.status.published ? {} : { robots: { index: false, follow: false } }),
   }
 }
 
@@ -96,11 +101,8 @@ export default async function PublicJobPage(
   const res = await resolve(customerSlug, jobSlug)
   if (!res) notFound()
 
-  // Google for Jobs: strukturierte Daten für die Jobsuche (lib/seo/job-posting.ts).
-  const jsonLd = jobPostingJsonLd(
-    { ...res.job, created_at: res.createdAt },
-    { url: absoluteUrl(`/jobs/${customerSlug}/${jobSlug}`), logoUrl: res.logoUrl },
-  )
+  // Google for Jobs: strukturierte Daten für die Jobsuche (lib/jobs/canonical.ts).
+  const jsonLd = toJsonLd(res.canonical)
 
   return (
     <>

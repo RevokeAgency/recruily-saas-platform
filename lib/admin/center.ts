@@ -4,7 +4,6 @@ import type { SupabaseClient } from "@supabase/supabase-js"
 import type Stripe from "stripe"
 
 import { describeChain, mistralApiKey } from "@/lib/ai/provider"
-import { QUELLEN, activeBoards } from "@/lib/jobs/feed"
 import { REVY_REQUESTS_PER_MONTH } from "@/lib/plans"
 import { runCalendarSetupChecks } from "@/lib/scheduling/diagnose"
 import vercelConfig from "@/vercel.json"
@@ -218,7 +217,7 @@ export const MIGRATIONEN: MigrationProbe[] = [
   { nr: "040", was: "Revy, Etappe 2", table: "revy_actions" },
   { nr: "041", was: "Revy, Etappe 3", table: "revy_batches" },
   { nr: "042", was: "Revy, Etappe 4", table: "revy_deliveries", column: "booking_invite_id" },
-  { nr: "043", was: "Jobbörsen und Herkunft", table: "job_candidates", column: "source_channel" },
+  { nr: "044", was: "Stellenmodell und Feeds", table: "workspace_feed_tokens" },
 ]
 
 function fehltObjekt(msg: string, code?: string): boolean {
@@ -556,25 +555,6 @@ async function seitenChecks(deps: CenterDeps): Promise<CenterCheck[]> {
       const r = await get("/robots.txt")
       const ok = r.status === 200 && /sitemap:/i.test(r.text)
       return { id: "robots", name: "robots.txt", phase: "jetzt", status: ok ? "ok" : "warnung", detail: ok ? "Erreichbar, verweist auf die Sitemap" : `Antwort ${r.status}` }
-    })),
-  )
-  out.push(
-    ...(await safe("job_feed", "Jobbörsen-Feed", "jetzt", async () => {
-      const r = await get("/feeds/indeed.xml")
-      const n = (r.text.match(/<job>/g) ?? []).length
-      const boards = activeBoards(deps.env.JOB_FEED_BOARDS).map((b) => QUELLEN[b])
-      if (r.status !== 200 || !r.text.includes("<source>")) {
-        return { id: "job_feed", name: "Jobbörsen-Feed", phase: "jetzt", status: "warnung", detail: `Feed antwortet ${r.status}` }
-      }
-      return {
-        id: "job_feed",
-        name: "Jobbörsen-Feed",
-        phase: "jetzt",
-        status: boards.length ? "ok" : "info",
-        detail: `${n} ${n === 1 ? "Stelle" : "Stellen"} im Feed. ${boards.length ? `Angebunden: ${boards.join(", ")}` : "Noch keine Börse angebunden"}`,
-        ...(boards.length ? {} : { hint: "Feed-Adressen bei den Börsen einreichen (docs/JOBBOERSEN.md), danach JOB_FEED_BOARDS in Vercel setzen." }),
-        link: { href: "/feeds/indeed.xml", label: "Feed öffnen" },
-      }
     })),
   )
   const msId = deps.env.MICROSOFT_CALENDAR_CLIENT_ID

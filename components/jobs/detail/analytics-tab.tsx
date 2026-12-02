@@ -5,7 +5,6 @@ import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   BarChart3,
-  Share2,
   TrendingUp,
   Users,
   Clock,
@@ -23,8 +22,6 @@ interface JobAnalyticsTabProps {
 }
 
 interface AnalyticsData {
-  /** Bewerbungen je Quelle (lib/jobs/feed.ts). Fehlt bei älteren Antworten. */
-  bySource?: Array<{ key: string; label: string; count: number; avgScore: number | null; progressed: number }>
   totalCandidates: number
   scoredCandidates: number
   avgScore: number
@@ -355,41 +352,6 @@ export function JobAnalyticsTab({ jobId }: JobAnalyticsTabProps) {
           </CardContent>
         </Card>
       </div>
-
-      {/* Herkunft: Menge und Qualität je Quelle */}
-      {(data.bySource?.length ?? 0) > 0 && (
-        <Card className="border border-border">
-          <CardHeader>
-            <CardTitle className="text-lg flex items-center gap-2">
-              <Share2 className="h-5 w-5 text-teal-600" />
-              Bewerbungen nach Quelle
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {data.bySource!.map((q) => (
-                <div key={q.key}>
-                  <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                    <span className="text-sm text-foreground">{q.label}</span>
-                    <span className="text-xs text-muted-foreground tabular-nums">
-                      {q.count} {q.count === 1 ? "Bewerbung" : "Bewerbungen"}
-                      {q.avgScore != null ? ` · Ø ${q.avgScore} %` : ""}
-                      {q.progressed > 0 ? ` · ${q.progressed} weiter` : ""}
-                    </span>
-                  </div>
-                  <Progress
-                    value={(q.count / Math.max(1, ...data.bySource!.map((x) => x.count))) * 100}
-                    className="h-2 bg-muted [&>div]:bg-[var(--rv-green-deep)]"
-                  />
-                </div>
-              ))}
-            </div>
-            <p className="mt-4 text-xs text-muted-foreground">
-              „Weiter“ heißt: auf der Shortlist, im Gespräch, mit Angebot oder eingestellt. Links mit Quellenangabe findest du unter „Kanäle“.
-            </p>
-          </CardContent>
-        </Card>
-      )}
 
       {/* Info Card - only show if no candidates */}
       {data.totalCandidates === 0 && (

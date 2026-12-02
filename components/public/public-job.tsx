@@ -72,7 +72,7 @@ function PoweredBy() {
 }
 
 /**
- * Herkunft der Bewerbung (lib/jobs/feed.ts): Kennung aus dem Link, für diese
+ * Herkunft der Bewerbung (lib/jobs/attribution.ts): Kennung aus dem Link, für diese
  * Stelle im Tab gemerkt, damit sie auch nach einem Neuladen noch zählt.
  * Ohne Kennung zählt auf dem Server der Verweis (document.referrer).
  */
