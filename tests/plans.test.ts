@@ -19,6 +19,7 @@ describe("Funktionen nach Plan", () => {
       revy: [false, false, true, true, true],
       job_feed: [false, true, true, true, true],
       ad_check: [false, true, true, true, true],
+      channel_analytics: [false, false, true, true, true],
       review_link: [false, false, true, true, true],
       report: [false, false, true, true, true],
     }
@@ -73,6 +74,9 @@ describe("Planlisten", () => {
       [/Freigabe-Link/, "review_link"],
       [/Revetly Report/, "report"],
       [/^Revy, der Assistent/, "revy"],
+      [/Anzeigen-Check/, "ad_check"],
+      [/Stellen-Feed/, "job_feed"],
+      [/Auswertung je Kanal/, "channel_analytics"],
     ]
     for (const [re, feature] of listed) {
       const where = ORDER.filter((p) => PLANS[p].features.some((f) => re.test(f)))

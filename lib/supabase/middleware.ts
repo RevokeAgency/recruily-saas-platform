@@ -1,6 +1,8 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
+const UUID_SEGMENT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
 export async function updateSession(
   request: NextRequest,
   { loginPath = '/auth/register' }: { loginPath?: string } = {},
@@ -49,12 +51,14 @@ export async function updateSession(
 
   // Public job pages live at /jobs/<company-slug>/<job-slug> (two extra
   // segments) and must stay reachable for applicants without an account.
-  // The authenticated app uses /jobs, /jobs/new and /jobs/<id> (one segment).
+  // The authenticated app uses /jobs, /jobs/new, /jobs/<id> and pages below
+  // a job id like /jobs/<id>/edit or /jobs/<id>/veroeffentlichen. Job ids are
+  // UUIDs, company slugs never are.
   const segments = pathname.split('/').filter(Boolean)
-  const isPublicJobPage = segments[0] === 'jobs' && segments.length >= 3
+  const isPublicJobPage = segments[0] === 'jobs' && segments.length >= 3 && !UUID_SEGMENT.test(segments[1])
 
   // Protected routes - redirect to register if not authenticated
-  const protectedRoutes = ['/dashboard', '/jobs', '/candidates', '/subscription', '/settings', '/inbox', '/onboarding']
+  const protectedRoutes = ['/dashboard', '/jobs', '/candidates', '/subscription', '/settings', '/inbox', '/onboarding', '/kanaele']
   const isProtectedRoute = !isPublicJobPage && protectedRoutes.some(route =>
     pathname === route || pathname.startsWith(`${route}/`)
   )

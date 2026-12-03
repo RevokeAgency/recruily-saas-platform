@@ -137,6 +137,23 @@ export interface ParsedRecipient {
   jobId: string | null
   /** Teil vor dem @ im neuen Format, zum Abgleich mit addressLocalPart. */
   jobKey: string | null
+  /** Kanal-Token aus stelle.<token>@kunde (Outbound, Etappe 3), sonst null. */
+  kanalToken?: string | null
+}
+
+/** Kanal-Token wie in job_channels.token (Migration 045). */
+export const KANAL_TOKEN_RE = /^[a-z0-9]{12}$/
+
+/**
+ * Bewerbungsadresse eines Kanals: stelle.<token>@kunde.revetly.ai. Nur für das
+ * neue Format; die alten Adressen mit "+" bekommen keinen Kanal.
+ */
+export function buildChannelEmailAddress(jobAddress: string, token: string): string | null {
+  const at = jobAddress.lastIndexOf("@")
+  if (at < 1 || !KANAL_TOKEN_RE.test(token)) return null
+  const local = jobAddress.slice(0, at)
+  if (local.includes("+") || local.includes(".")) return null
+  return `${local}.${token}${jobAddress.slice(at)}`
 }
 
 /**
@@ -161,16 +178,24 @@ export function parseInboundRecipient(address: string): ParsedRecipient {
 
   let customerSlug: string | null = null
   let localForKey = local.split("+")[0]
+  let kanalToken: string | null = null
   const base = INBOUND_DOMAIN.toLowerCase()
   if (domain.endsWith(`.${base}`)) {
     customerSlug = domain.slice(0, domain.length - base.length - 1) || null
+    // stelle.<token>@kunde: Der Punkt kommt in Adressnamen nicht vor.
+    const punkt = localForKey.lastIndexOf(".")
+    if (!jobId && punkt > 0 && KANAL_TOKEN_RE.test(localForKey.slice(punkt + 1))) {
+      kanalToken = localForKey.slice(punkt + 1)
+      localForKey = localForKey.slice(0, punkt)
+    }
   } else if (domain === base && local.includes(".")) {
     customerSlug = local.split(".")[0] || null
     localForKey = localForKey.split(".").slice(1).join(".")
   }
 
   const jobKey = !jobId && customerSlug && /^[a-z0-9-]+$/.test(localForKey) ? localForKey : null
-  return { customerSlug, jobId, jobKey }
+  // kanalToken nur, wenn es einen gibt: Für alle bisherigen Adressen bleibt das Ergebnis gleich.
+  return { customerSlug, jobId, jobKey, ...(jobKey && kanalToken ? { kanalToken } : {}) }
 }
 
 /**

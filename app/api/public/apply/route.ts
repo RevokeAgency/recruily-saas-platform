@@ -10,7 +10,7 @@ import { extractCandidatePhoto } from "@/lib/cv-photo"
 import { sendApplicationReceived } from "@/lib/email/send"
 import { captureAndNotify } from "@/lib/monitoring/capture"
 import { findDuplicateInJob } from "@/lib/matching/duplicate"
-import { resolveQuelle } from "@/lib/jobs/attribution"
+import { kanalZumToken, parseQuelleFeld, resolveQuelle } from "@/lib/jobs/attribution"
 import { SITE_URL } from "@/lib/site"
 import {
   consumeRateLimit,
@@ -59,9 +59,11 @@ export async function POST(req: NextRequest) {
     const talentPool = form.get("talentPool") === "1"
     const cvFile = form.get("cv") as File | null
     const coverFile = form.get("cover") as File | null
-    // Herkunft (lib/jobs/attribution.ts): nur bekannte Kennungen, nie freier Text.
+    // Herkunft (lib/jobs/attribution.ts): Kanal-Token einer Stelle oder eine
+    // bekannte Kennung, nie freier Text.
+    const quelleFeld = parseQuelleFeld(form.get("quelle") as string | null)
     const quelle = resolveQuelle({
-      quelle: (form.get("quelle") as string | null) ?? null,
+      quelle: quelleFeld.quelle,
       referrer: (form.get("referrer") as string | null) ?? null,
       ownHost: new URL(SITE_URL).hostname,
     })
@@ -270,11 +272,14 @@ export async function POST(req: NextRequest) {
     // Tag the source for the activity feed. Best-effort (migration 013).
     await supabase.from("job_candidates").update({ source: "public_page" }).eq("id", link.id)
       .then(({ error }) => { if (error) console.error("[apply] source skipped:", error.message) })
-    // Herkunft für die Auswertung je Quelle, eigenes Update: Ohne Migration
-    // 043 fehlt die Spalte, der Rest der Bewerbung bleibt davon unberührt.
-    if (quelle) {
-      await supabase.from("job_candidates").update({ source_channel: quelle }).eq("id", link.id)
-        .then(({ error }) => { if (error) console.error("[apply] source_channel skipped:", error.message) })
+    // Herkunft für die Auswertung je Kanal, eigenes Update: Ohne Migration
+    // 044/045 fehlen die Spalten, der Rest der Bewerbung bleibt unberührt.
+    // Ein Kanal-Token gilt nur, wenn er zu dieser Stelle gehört.
+    const kanal = await kanalZumToken(supabase, jobId, quelleFeld.token).catch(() => null)
+    const herkunft = kanal ?? (quelle ? { source_channel: quelle } : null)
+    if (herkunft) {
+      await supabase.from("job_candidates").update(herkunft).eq("id", link.id)
+        .then(({ error }) => { if (error) console.error("[apply] Herkunft nicht gespeichert:", error.message) })
     }
 
     // Score after the response — after() ensures the work survives on

@@ -70,6 +70,7 @@ export const PLANS = {
       'Revetly Match Analyse mit Gesamtscore',
       'Lebenslauf-Upload, auch gescannte PDFs',
       'Öffentliche Bewerbungsseite',
+      'Stellen ausgezeichnet für Google for Jobs',
       'Keine Kreditkarte',
     ],
   },
@@ -95,6 +96,8 @@ export const PLANS = {
       'K.O.-Kriterien pro Stelle',
       'Bewerbungen per E-Mail an die Stellenadresse',
       'Recruiting-Kennzahlen im Dashboard',
+      'Anzeigen-Check vor dem Veröffentlichen',
+      'Stellen-Feed für Karriereseite und Jobsuchen',
       'Support per E-Mail',
     ],
   },
@@ -125,6 +128,7 @@ export const PLANS = {
       'Freigabe-Link für Fachabteilungen',
       'Revetly Report als PDF, auch anonym',
       'Ausführliche Statistiken pro Stelle',
+      'Auswertung je Kanal bis zur Einstellung',
     ],
   },
   pro: {
@@ -236,6 +240,8 @@ export const FEATURE_MIN_PLAN = {
   job_feed: 'starter',
   /** Anzeigen-Check vor dem Veröffentlichen (lib/jobs/ad-check). */
   ad_check: 'starter',
+  /** Auswertung je Kanal bis zur Einstellung (lib/jobs/channels/analytics.ts). */
+  channel_analytics: 'growth',
 } as const satisfies Record<string, PlanId>
 
 // ─────────────────────────────────────────────────────────────────────────────

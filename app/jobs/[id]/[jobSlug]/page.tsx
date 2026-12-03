@@ -4,6 +4,7 @@ import { createClient } from "@supabase/supabase-js"
 import { PublicJobView, type PublicJob } from "@/components/public/public-job"
 import { jobDescription } from "@/lib/seo/job-description"
 import { toCanonical, toJsonLd, type CanonicalJob, type JobRow } from "@/lib/jobs/canonical"
+import { quelleFeld } from "@/lib/jobs/attribution"
 import { absoluteUrl } from "@/lib/site"
 import { fitTitle, OG_IMAGE } from "@/lib/seo/page-metadata"
 
@@ -93,11 +94,12 @@ export default async function PublicJobPage(
   },
 ) {
   const { id: customerSlug, jobSlug } = await params
-  // Herkunft für die Auswertung: ?quelle=indeed aus dem Feed oder einem Link,
-  // utm_source etwa von Google for Jobs. Geprüft wird erst beim Speichern.
+  // Herkunft für die Auswertung: ?k=<token> eines Kanals (job_channels) vor
+  // ?quelle=indeed oder utm_source, etwa von Google for Jobs. Geprüft wird
+  // erst beim Speichern (lib/jobs/attribution.ts).
   const sp = await searchParams
   const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? null
-  const quelle = (first(sp.quelle) ?? first(sp.utm_source))?.slice(0, 60) ?? null
+  const quelle = quelleFeld(first(sp.k), first(sp.quelle) ?? first(sp.utm_source))
   const res = await resolve(customerSlug, jobSlug)
   if (!res) notFound()
 

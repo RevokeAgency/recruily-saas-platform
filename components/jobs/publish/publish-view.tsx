@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import type { CanonicalJob, EmploymentType, GoogleCheck, JobRow, SalaryPeriod } from "@/lib/jobs/canonical"
 import { AdCheckCard } from "./ad-check-card"
+import { ChannelsCard } from "./channels-card"
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Veröffentlichen (Outbound, Etappe 1): Veröffentlichungsdaten einer Stelle,
@@ -145,6 +146,7 @@ export function PublishView({ jobId }: { jobId: string }) {
         <div className="mt-6 grid gap-6">
           <StatusCard data={data} busy={busy} onAktion={(aktion) => send({ aktion }, aktion === "verlaengern" ? "Um 60 Tage verlängert" : "Veröffentlichung beendet")} />
           <AdCheckCard jobId={jobId} />
+          <ChannelsCard jobId={jobId} />
           <GoogleCard google={data.google} published={data.canonical.status.published} url={data.url} />
 
           <Card>

@@ -49,6 +49,7 @@ const TIERS: Tier[] = [
       `${fmt(PLANS.free.matches)} Matches einmalig`,
       "Lebenslauf-Upload, auch gescannte PDFs",
       "Öffentliche Bewerbungsseite",
+      "Stellen ausgezeichnet für Google for Jobs",
       "Revetly Match Analyse mit Gesamtscore",
     ],
     cta: "Gratis starten",
@@ -69,6 +70,8 @@ const TIERS: Tier[] = [
       "K.O.-Kriterien pro Stelle",
       "Bewerbungen per E-Mail an die Stellenadresse",
       "Recruiting-Kennzahlen im Dashboard",
+      "Anzeigen-Check vor dem Veröffentlichen",
+      "Stellen-Feed für Karriereseite und Jobsuchen",
     ],
     cta: "Starter wählen",
   },
@@ -93,6 +96,7 @@ const TIERS: Tier[] = [
       "Freigabe-Link für Fachabteilungen",
       "Revetly Report als PDF, auch anonym",
       "Ausführliche Statistiken pro Stelle",
+      "Auswertung je Kanal bis zur Einstellung",
     ],
     cta: "Growth wählen",
     featured: true,
@@ -182,6 +186,16 @@ const MATRIX_GROUPS: Array<{ group: string; rows: Array<{ label: string; values:
       { label: "Gewichtung lernt mit", values: [false, false, false, true, true] },
       { label: "Volumen nach Absprache", values: [false, false, false, false, true] },
       { label: "Einrichtung und Schulung", values: [false, false, false, false, true] },
+    ],
+  },
+  {
+    // Outbound: FEATURE_MIN_PLAN job_feed, ad_check (Starter), channel_analytics (Growth).
+    group: "Veröffentlichen",
+    rows: [
+      { label: "Google for Jobs", values: [true, true, true, true, true] },
+      { label: "Anzeigen-Check", values: [false, true, true, true, true] },
+      { label: "Stellen-Feed (XML und JSON)", values: [false, true, true, true, true] },
+      { label: "Auswertung je Kanal", values: [false, false, true, true, true] },
     ],
   },
   {

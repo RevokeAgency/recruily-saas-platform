@@ -492,6 +492,10 @@ Supabase eingespielt. Reihenfolge egal, alle additiv:
       Feed-Token je Arbeitsbereich, Quelle je Bewerbung. **043 nicht
       einspielen**, 044 ersetzt sie. Lokal getestet. Details in
       `scripts/044_job_canonical.md`, Abnahme in `docs/outbound/ETAPPE-1.md`.
+- [ ] `scripts/045_job_channels.sql` *(neu, 03.12.2026)*: **Outbound, Etappe 3.**
+      Kanäle je Stelle mit Quelltoken, Herkunft auf der Bewerbung, Schwelle
+      für die Auswertung. Nach 044 einspielen. Lokal getestet. Details in
+      `scripts/045_job_channels.md`.
 - [ ] **Entscheiden, ob die Beispiele für das gemeinsame Modell gelöscht
       werden** (auskommentierter Schritt am Ende von 029). Das gemeinsame
       Training ist abgeschaltet, der Export antwortet mit 403.

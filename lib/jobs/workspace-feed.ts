@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js"
 
 import { CANONICAL_JOB_COLUMNS, googleCheck, isPublished, toCanonical, type CanonicalJob, type JobRow } from "./canonical"
 import { hasFeature } from "@/lib/plans"
+import { kanalUrl } from "@/lib/jobs/attribution"
 import { absoluteUrl } from "@/lib/site"
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -66,11 +67,28 @@ export async function loadWorkspaceFeed(admin: SupabaseClient, token: string, no
     return { publisher, jobs: [] }
   }
 
+  // Kanal "feed" je Stelle (Etappe 3): Mit aktivem Kanal trägt der Link
+  // dessen Token, ein pausierter oder beendeter Kanal nimmt die Stelle aus dem
+  // Feed. Ohne Kanal (oder ohne Migration 045) zählt die grobe Kennung.
+  const { data: kanalRows } = await admin
+    .from("job_channels")
+    .select("job_id, user_id, token, status")
+    .eq("user_id", workspaceId)
+    .eq("channel", "feed")
+  const feedKanal = new Map<string, { token: string; status: string }>()
+  for (const k of (kanalRows ?? []) as Array<{ job_id: string; user_id: string; token: string; status: string }>) {
+    if (k.user_id === workspaceId) feedKanal.set(k.job_id, k)
+  }
+
   const jobs: CanonicalJob[] = []
   for (const row of (rows ?? []) as unknown as Array<JobRow & { user_id: string }>) {
     // Zweite Sicherung im Code: Arbeitsbereich, veröffentlicht, nicht abgelaufen.
     if (row.user_id !== workspaceId || !row.public_slug || !isPublished(row, now)) continue
-    const c = toCanonical(row, { url: absoluteUrl(`/jobs/${p.slug}/${row.public_slug}`), logoUrl: p.logo_url, now })
+    const kanal = feedKanal.get(row.id)
+    if (kanal && kanal.status !== "aktiv") continue
+    const seite = absoluteUrl(`/jobs/${p.slug}/${row.public_slug}`)
+    const url = kanal ? kanalUrl(seite, kanal.token) : `${seite}?quelle=feed`
+    const c = toCanonical(row, { url, logoUrl: p.logo_url, now })
     if (googleCheck(c).fehler.length) continue
     jobs.push(c)
   }

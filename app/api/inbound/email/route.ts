@@ -4,6 +4,7 @@ import { parseEmailConnectPayload, verifyEmailConnectSignature } from "@/lib/ema
 import { isLettermintInbound, parseLettermintInbound } from "@/lib/email/lettermint-inbound"
 import { verifyLettermintSignature } from "@/lib/email/lettermint-webhook"
 import { matchJobByKey, parseInboundRecipient } from "@/lib/email/routing"
+import { kanalZumToken } from "@/lib/jobs/attribution"
 import { parseCvBuffer, isSupportedCvType, isUsableCandidate, isPdfFile, extractDocumentText } from "@/lib/cv-parse"
 import { findDuplicateInJob } from "@/lib/matching/duplicate"
 import { consumeMatch } from "@/lib/quota"
@@ -76,7 +77,7 @@ export async function POST(req: NextRequest) {
       return Response.json({ success: true, status: "ignored" })
     }
     const email = viaLettermint || isLettermintInbound(raw) ? parseLettermintInbound(raw) : parseEmailConnectPayload(raw)
-    const { customerSlug, jobId, jobKey } = parseInboundRecipient(email.to)
+    const { customerSlug, jobId, jobKey, kanalToken } = parseInboundRecipient(email.to)
 
     // Resolve the customer (by slug) and the job (by UUID) independently.
     let ownerId: string | null = null
@@ -261,6 +262,13 @@ export async function POST(req: NextRequest) {
       // Best-effort source tag (migration 013).
       await supabase.from("job_candidates").update({ source: "email" }).eq("id", link.id)
         .then(({ error }) => { if (error) console.error("[inbound] source skipped:", error.message) })
+      // Kanal aus der Adresse (stelle.<token>@kunde, Migration 045). Ohne
+      // Token bleibt die Quelle "per E-Mail, unbekannt".
+      const kanal = await kanalZumToken(supabase, job.id, kanalToken ?? null).catch(() => null)
+      if (kanal) {
+        await supabase.from("job_candidates").update(kanal).eq("id", link.id)
+          .then(({ error }) => { if (error) console.error("[inbound] Kanal nicht gespeichert:", error.message) })
+      }
     }
 
     // Score after the response — after() keeps the function alive so scoring

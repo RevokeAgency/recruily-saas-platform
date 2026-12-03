@@ -1,3 +1,7 @@
+import { KANAL_TOKEN_RE } from "@/lib/email/routing"
+
+export { KANAL_TOKEN_RE }
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Herkunft einer Bewerbung (grob): Kennung wie "indeed" oder "linkedin" aus
 // ?quelle=, utm_source oder dem Verweis. Gespeichert in
@@ -9,6 +13,7 @@
 /** Bekannte Quellen. Nur diese Kennungen werden gespeichert. */
 export const QUELLEN = {
   google_jobs: "Google for Jobs",
+  feed: "Stellen-Feed",
   google: "Google-Suche",
   indeed: "Indeed",
   jooble: "Jooble",
@@ -99,6 +104,55 @@ export function quelleLabel(channel: string | null, source: string | null): stri
   if (source === "email") return "Per E-Mail"
   if (source === "manual") return "Von Hand oder Revy"
   return "Direkt oder unbekannt"
+}
+
+// ── Kanal-Token (Etappe 3, job_channels) ────────────────────────────────────
+
+/** Präfix, mit dem die Stellenseite einen Kanal-Token im Feld "quelle" weitergibt. */
+const TOKEN_PREFIX = "k:"
+
+/**
+ * Wert für das Feld "quelle" der Bewerbung, gebildet auf der Stellenseite aus
+ * ?k=<token> oder ?quelle= / utm_source. Der Token geht vor.
+ */
+export function quelleFeld(k: string | null | undefined, quelle: string | null | undefined): string | null {
+  const t = k?.trim().toLowerCase()
+  if (t && KANAL_TOKEN_RE.test(t)) return `${TOKEN_PREFIX}${t}`
+  return quelle?.slice(0, 60) || null
+}
+
+/** Feld "quelle" der Bewerbung lesen: Kanal-Token oder grobe Kennung. */
+export function parseQuelleFeld(raw: string | null | undefined): { token: string | null; quelle: string | null } {
+  const v = raw?.trim() ?? ""
+  if (v.startsWith(TOKEN_PREFIX)) {
+    const t = v.slice(TOKEN_PREFIX.length).toLowerCase()
+    return { token: KANAL_TOKEN_RE.test(t) ? t : null, quelle: null }
+  }
+  return { token: null, quelle: v || null }
+}
+
+/** Stellen-URL eines Kanals. */
+export function kanalUrl(jobUrl: string, token: string): string {
+  const u = new URL(jobUrl)
+  u.searchParams.set("k", token)
+  return u.toString()
+}
+
+/**
+ * Kanal zu einem Token, nur innerhalb der Stelle. Liefert, was auf
+ * job_candidates gespeichert wird. Ein fremder oder unbekannter Token ergibt
+ * null; die Datenbank prüft dasselbe noch einmal (Trigger in Migration 045).
+ */
+export async function kanalZumToken(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  db: { from: (t: string) => any },
+  jobId: string,
+  token: string | null,
+): Promise<{ source_token: string; source_channel: string } | null> {
+  if (!token || !KANAL_TOKEN_RE.test(token)) return null
+  const { data, error } = await db.from("job_channels").select("token, channel, job_id").eq("token", token).eq("job_id", jobId).maybeSingle()
+  if (error || !data || data.job_id !== jobId) return null
+  return { source_token: data.token as string, source_channel: data.channel as string }
 }
 
 /** Link zur Stelle mit Kennung. */
