@@ -18,6 +18,7 @@ describe("Funktionen nach Plan", () => {
       pool_rank: [false, false, true, true, true],
       revy: [false, false, true, true, true],
       job_feed: [false, true, true, true, true],
+      ad_check: [false, true, true, true, true],
       review_link: [false, false, true, true, true],
       report: [false, false, true, true, true],
     }

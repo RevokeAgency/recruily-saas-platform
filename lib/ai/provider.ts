@@ -32,6 +32,8 @@ export type AiTask =
   | "agent_plan"
   /** Revy: Formulierung der Antwort, Einordnung von Anfragen, Entwürfe. */
   | "agent_write"
+  /** Anzeigen-Check: sprachliche Befunde in Stellenanzeigen (lib/jobs/ad-check). Nur Anzeigentext, keine Bewerberdaten. */
+  | "ad_check"
 
 /**
  * Zugelassene Anbieter. Nur Anbieter mit Verarbeitung in der EU. Ein Wechsel
@@ -92,6 +94,10 @@ const MISTRAL_MODELS: Record<AiTask, string> = {
   // formuliert. Aliase laut Mistral-Doku (21.11.2026): Large 4, Small 4.
   agent_plan: process.env.AI_MODEL_AGENT_PLAN || "mistral-large-latest",
   agent_write: process.env.AI_MODEL_AGENT_WRITE || "mistral-small-latest",
+  // Anzeigen-Check: das große Modell mit dem hohen Minutenkontingent, nicht
+  // an AI_MODEL_MATCHING gekoppelt, damit ein Wechsel beim Matching die
+  // Anzeigenprüfung nicht mitzieht.
+  ad_check: process.env.AI_MODEL_AD_CHECK || "mistral-large-2512",
 }
 
 // In-EU-Modellfallback: Fällt das erste Modell aus (Kapazitätsgrenze,
@@ -101,6 +107,7 @@ const MISTRAL_FALLBACK: Partial<Record<AiTask, string[]>> = {
   extraction: [process.env.AI_MODEL_EXTRACTION_FALLBACK || SECONDARY],
   utility: [process.env.AI_MODEL_UTILITY_FALLBACK || SECONDARY],
   verification: [process.env.AI_MODEL_VERIFICATION_FALLBACK || SECONDARY],
+  ad_check: [process.env.AI_MODEL_AD_CHECK_FALLBACK || SECONDARY],
   // Revy plant zuerst mit Large 4. Scheitert das (Tarif, Kontingent), mit dem
   // großen Modell, das auch das Matching nutzt, und erst zuletzt mit small:
   // Das kleine Modell plant spürbar schlechter (Protokoll vom 23.11.2026).

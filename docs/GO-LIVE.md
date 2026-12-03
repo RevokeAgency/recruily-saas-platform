@@ -413,6 +413,9 @@ Supabase eingespielt. Reihenfolge egal, alle additiv:
       Fingerabdrucks).
 - [ ] `LETTERMINT_WEBHOOK_SECRET`: Secret des Lettermint-Webhooks für den
       Zustellstatus von Revy (beginnt mit `whsec_`).
+- [ ] `AI_MODEL_AD_CHECK` *(optional)*: Modell für die sprachliche Prüfung im
+      Anzeigen-Check, Standard `mistral-large-2512`. Rückfall über
+      `AI_MODEL_AD_CHECK_FALLBACK`, Standard `mistral-small-latest`.
 - [ ] `REVY_SEND_INTERVAL_SECONDS` *(optional)*: Abstand zwischen zwei Mails
       eines Revy-Stapels, Standard 10.
 - [ ] `AI_MODEL_AGENT_PLAN` / `AI_MODEL_AGENT_WRITE` *(optional)*: Modelle für

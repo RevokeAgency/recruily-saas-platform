@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 // sobald ein Anbieter außerhalb der EU in eine Modellkette, in die Liste der
 // zugelassenen Anbieter oder als Paket ins Projekt kommt.
 
-const TASKS = ["reasoning", "extraction", "utility", "verification", "vision", "agent_plan", "agent_write"] as const
+const TASKS = ["reasoning", "extraction", "utility", "verification", "vision", "agent_plan", "agent_write", "ad_check"] as const
 const NON_EU_SDKS = ["@ai-sdk/google", "@ai-sdk/openai", "@ai-sdk/anthropic", "@ai-sdk/azure", "@ai-sdk/amazon-bedrock", "@ai-sdk/groq", "@ai-sdk/xai", "openai", "@google/generative-ai", "@anthropic-ai/sdk"]
 
 async function load() {

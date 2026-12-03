@@ -1,9 +1,9 @@
 import { NextRequest } from "next/server"
 import { z } from "zod"
 
-import { CANONICAL_JOB_COLUMNS, EMPLOYMENT_TYPES, SALARY_PERIODS, googleCheck, toCanonical, type JobRow } from "@/lib/jobs/canonical"
+import { EMPLOYMENT_TYPES, SALARY_PERIODS, googleCheck } from "@/lib/jobs/canonical"
+import { loadCanonicalJob } from "@/lib/jobs/load"
 import { createClient } from "@/lib/supabase/server"
-import { absoluteUrl } from "@/lib/site"
 import { getWorkspace } from "@/lib/workspace"
 
 export const dynamic = "force-dynamic"
@@ -44,19 +44,9 @@ async function context(id: string) {
 }
 
 async function view(supabase: Awaited<ReturnType<typeof createClient>>, ownerId: string, id: string) {
-  const { data: job, error } = await supabase.from("jobs").select(CANONICAL_JOB_COLUMNS).eq("id", id).eq("user_id", ownerId).maybeSingle()
-  if (error) {
-    if (/column|published_at|valid_through/.test(error.message)) {
-      return Response.json({ error: "Die Datenbank ist dafür noch nicht eingerichtet (Migration 044)." }, { status: 503 })
-    }
-    return Response.json({ error: "Stelle nicht lesbar" }, { status: 500 })
-  }
-  if (!job) return Response.json({ error: "Stelle nicht gefunden" }, { status: 404 })
-  const { data: p } = await supabase.from("user_profiles").select("slug, logo_url").eq("id", ownerId).maybeSingle()
-  const row = job as unknown as JobRow
-  const url = p?.slug && row.public_slug ? absoluteUrl(`/jobs/${p.slug}/${row.public_slug}`) : ""
-  const canonical = toCanonical(row, { url, logoUrl: (p?.logo_url as string | null) ?? null })
-  return Response.json({ job: row, canonical, google: googleCheck(canonical), url: url || null })
+  const res = await loadCanonicalJob(supabase, ownerId, id)
+  if (res instanceof Response) return res
+  return Response.json({ job: res.row, canonical: res.canonical, google: googleCheck(res.canonical), url: res.url })
 }
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {

@@ -13,12 +13,13 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import type { CanonicalJob, EmploymentType, GoogleCheck, JobRow, SalaryPeriod } from "@/lib/jobs/canonical"
+import { AdCheckCard } from "./ad-check-card"
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Veröffentlichen (Outbound, Etappe 1): Veröffentlichungsdaten einer Stelle,
 // Prüfung gegen Google for Jobs und der Feed des Arbeitsbereichs. Eigene
 // Ansicht; die bestehende Stellenansicht verlinkt nur hierher. Spätere
-// Etappen ergänzen hier den Anzeigen-Check und die Kanäle.
+// Etappen ergänzen hier den Anzeigen-Check (ad-check-card.tsx) und die Kanäle.
 // ─────────────────────────────────────────────────────────────────────────────
 
 const ARTEN: Array<[EmploymentType, string]> = [
@@ -143,6 +144,7 @@ export function PublishView({ jobId }: { jobId: string }) {
       {data && form && (
         <div className="mt-6 grid gap-6">
           <StatusCard data={data} busy={busy} onAktion={(aktion) => send({ aktion }, aktion === "verlaengern" ? "Um 60 Tage verlängert" : "Veröffentlichung beendet")} />
+          <AdCheckCard jobId={jobId} />
           <GoogleCard google={data.google} published={data.canonical.status.published} url={data.url} />
 
           <Card>

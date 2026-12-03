@@ -234,6 +234,8 @@ export const FEATURE_MIN_PLAN = {
   revy: 'growth',
   /** Stellen-Feed des Arbeitsbereichs (lib/jobs/canonical.ts, /feeds/w/<token>/jobs.xml). */
   job_feed: 'starter',
+  /** Anzeigen-Check vor dem Veröffentlichen (lib/jobs/ad-check). */
+  ad_check: 'starter',
 } as const satisfies Record<string, PlanId>
 
 // ─────────────────────────────────────────────────────────────────────────────
