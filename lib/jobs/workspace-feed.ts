@@ -1,7 +1,8 @@
 import { randomBytes } from "node:crypto"
 import type { SupabaseClient } from "@supabase/supabase-js"
 
-import { CANONICAL_JOB_COLUMNS, googleCheck, isPublished, toCanonical, type CanonicalJob, type JobRow } from "./canonical"
+import { googleCheck, isPublished, toCanonical, type CanonicalJob, type JobRow } from "./canonical"
+import { loadCompanyProfile, selectCanonicalJobs } from "./load"
 import { hasFeature } from "@/lib/plans"
 import { kanalUrl } from "@/lib/jobs/attribution"
 import { absoluteUrl } from "@/lib/site"
@@ -48,20 +49,14 @@ export async function loadWorkspaceFeed(admin: SupabaseClient, token: string, no
   const workspaceId = (t as { workspace_id?: string } | null)?.workspace_id
   if (!workspaceId) return null
 
-  const { data: profile } = await admin.from("user_profiles").select("slug, logo_url, company_name, plan").eq("id", workspaceId).maybeSingle()
-  const p = profile as { slug: string | null; logo_url: string | null; company_name: string | null; plan: string | null } | null
+  const p = await loadCompanyProfile(admin, workspaceId)
   const publisher = p?.company_name?.trim() || "Revetly"
   // Ohne Kurznamen gibt es keine Stellenseite, ohne Plan keinen Feed.
   if (!p?.slug || !hasFeature(p.plan, "job_feed")) return { publisher, jobs: [] }
 
-  const { data: rows, error } = await admin
-    .from("jobs")
-    .select(CANONICAL_JOB_COLUMNS)
-    .eq("user_id", workspaceId)
-    .eq("is_active", true)
-    .not("public_slug", "is", null)
-    .lte("published_at", now.toISOString())
-    .limit(1000)
+  const { data: rows, error } = await selectCanonicalJobs(admin, (q) =>
+    q.eq("user_id", workspaceId).eq("is_active", true).not("public_slug", "is", null).lte("published_at", now.toISOString()).limit(1000),
+  )
   if (error) {
     console.error("[feed] Stellen nicht lesbar:", error.message)
     return { publisher, jobs: [] }
@@ -88,7 +83,7 @@ export async function loadWorkspaceFeed(admin: SupabaseClient, token: string, no
     if (kanal && kanal.status !== "aktiv") continue
     const seite = absoluteUrl(`/jobs/${p.slug}/${row.public_slug}`)
     const url = kanal ? kanalUrl(seite, kanal.token) : `${seite}?quelle=feed`
-    const c = toCanonical(row, { url, logoUrl: p.logo_url, now })
+    const c = toCanonical(row, { url, logoUrl: p.logo_url, now, company: { description: p.company_description, website: p.company_website } })
     if (googleCheck(c).fehler.length) continue
     jobs.push(c)
   }

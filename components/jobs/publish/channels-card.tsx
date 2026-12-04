@@ -11,35 +11,63 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import type { Auswertung, KanalRow } from "@/lib/jobs/channels/analytics"
+import type { Auswertung } from "@/lib/jobs/channels/analytics"
+import type { Aktion, ChannelStatus, Zustand } from "@/lib/jobs/channels/types"
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Kanäle einer Stelle (Outbound, Etappe 3). Eigene Karte auf der Seite
-// „Veröffentlichen“: je Kanal ein Link und eine Bewerbungsadresse mit
-// Quelltoken, darunter die Auswertung je Kanal (ab Growth).
+// Kanäle einer Stelle (Outbound, Etappe 3 und 4). Eigene Karte auf der Seite
+// „Veröffentlichen“. Kennt keinen Kanal beim Namen: Alles kommt aus Meta und
+// Status, die /api/jobs/[id]/channels über das Interface JobChannel liefert.
+// Ein neuer Anbieter erscheint hier ohne Änderung.
 // ─────────────────────────────────────────────────────────────────────────────
 
-interface Kanal extends KanalRow {
+interface Meta {
+  id: string
   name: string
-  url: string | null
-  adresse: string | null
+  art: "passiv" | "feed" | "link" | "bestellung"
+  laender: readonly string[] | "alle"
+  kostenpflichtig: boolean
+  vertrag: boolean
+  verfuegbar: boolean
+  beschreibung: string
+  pflichtfelder: string[]
+}
+
+interface Kanal extends Meta {
+  kanalId: string | null
+  label: string | null
+  kostenCent: number | null
+  status: Omit<ChannelStatus, "fehlend"> & { fehlend: string[] }
 }
 
 interface Antwort {
   kanaele: Kanal[]
-  auswahl: Array<{ id: string; name: string }>
+  auswahl: Meta[]
   stelleOeffentlich: boolean
   auswertung: Auswertung | null
   planOk: boolean
   planHinweis: string | null
-  error?: string
 }
 
-const STATUS: Record<string, { label: string; cls: string }> = {
+const ZUSTAND: Record<Zustand, { label: string; cls: string }> = {
   aktiv: { label: "Aktiv", cls: "bg-[var(--rv-green-deep)]/10 text-[var(--rv-green-deep)]" },
+  wartet: { label: "Wartet", cls: "bg-[#FEF3C7] text-[#92400E]" },
   pausiert: { label: "Pausiert", cls: "bg-[#FEF3C7] text-[#92400E]" },
+  fehler: { label: "Unvollständig", cls: "bg-destructive/10 text-destructive" },
   beendet: { label: "Beendet", cls: "bg-muted text-muted-foreground" },
+  nicht_veroeffentlicht: { label: "Nicht veröffentlicht", cls: "bg-muted text-muted-foreground" },
+  nicht_verfuegbar: { label: "Nicht angebunden", cls: "bg-muted text-muted-foreground" },
 }
+
+const AKTION: Record<Aktion, string> = {
+  veroeffentlichen: "Veröffentlichen",
+  pausieren: "Pausieren",
+  fortsetzen: "Fortsetzen",
+  zurueckziehen: "Beenden",
+}
+
+const LAND: Record<string, string> = { AT: "Österreich", DE: "Deutschland", CH: "Schweiz" }
+const laender = (l: Meta["laender"]) => (l === "alle" ? null : l.map((c) => LAND[c] ?? c).join(", "))
 
 const fetcher = async (u: string) => {
   const r = await fetch(u, { cache: "no-store" })
@@ -72,7 +100,7 @@ export function ChannelsCard({ jobId }: { jobId: string }) {
       const r = await fetch(`/api/jobs/${jobId}/channels`, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
       const b = await r.json().catch(() => ({}))
       if (!r.ok) {
-        toast.error(b.error ?? "Das ging gerade nicht.")
+        toast.error(b.fehlend?.length ? `${b.error} Es fehlt: ${b.fehlend.join(", ")}.` : (b.error ?? "Das ging gerade nicht."))
         return false
       }
       await mutate(b as Antwort, { revalidate: false })
@@ -93,7 +121,7 @@ export function ChannelsCard({ jobId }: { jobId: string }) {
     }
   }
 
-  const frei = data ? data.auswahl.filter((a) => !data.kanaele.some((k) => k.channel === a.id)) : []
+  const gewaehlt = data?.auswahl.find((a) => a.id === neu)
 
   return (
     // min-w-0: Im Grid der Seite darf die breite Tabelle die Karte nicht aufdrücken.
@@ -104,7 +132,7 @@ export function ChannelsCard({ jobId }: { jobId: string }) {
           Kanäle und Herkunft
         </CardTitle>
         <p className="text-sm text-muted-foreground">
-          Jeder Kanal bekommt einen eigenen Link und eine eigene Bewerbungsadresse. So siehst du später, woher die passenden Bewerbungen kommen.
+          Wo die Stelle erscheint. Jeder Kanal bekommt einen eigenen Link und eine eigene Bewerbungsadresse, so siehst du später, woher die passenden Bewerbungen kommen.
         </p>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -113,79 +141,99 @@ export function ChannelsCard({ jobId }: { jobId: string }) {
           <p className="rounded-2xl bg-muted/50 p-4 text-sm text-muted-foreground">Die Stelle hat noch keine öffentliche Seite. Links gibt es, sobald sie eine hat.</p>
         )}
 
-        {data && (
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <Select value={neu} onValueChange={setNeu}>
-              <SelectTrigger className="sm:w-56" aria-label="Kanal wählen">
-                <SelectValue placeholder="Kanal wählen" />
-              </SelectTrigger>
-              <SelectContent>
-                {frei.map((a) => (
-                  <SelectItem key={a.id} value={a.id}>{a.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Input className="sm:w-56" placeholder="Notiz, etwa „Post vom 3. 12.“" value={label} maxLength={80} onChange={(e) => setLabel(e.target.value)} aria-label="Notiz zum Kanal" />
-            <Button
-              size="sm"
-              className="rounded-full"
-              disabled={busy || !neu}
-              onClick={async () => {
-                if (await senden("POST", { channel: neu, label }, "Kanal angelegt")) {
-                  setNeu("")
-                  setLabel("")
-                }
-              }}
-            >
-              Kanal anlegen
-            </Button>
-          </div>
-        )}
-
-        {data?.kanaele.map((k) => (
-          <article key={k.id} className="space-y-3 rounded-2xl border border-border/70 p-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="font-medium text-foreground">{k.name}{k.label ? <span className="font-normal text-muted-foreground"> · {k.label}</span> : null}</p>
-              <span className={`rounded-full px-2 py-0.5 text-[0.7rem] font-semibold ${STATUS[k.status]?.cls ?? ""}`}>{STATUS[k.status]?.label ?? k.status}</span>
-              <div className="ml-auto flex gap-2">
-                {k.status !== "beendet" && (
-                  <Button variant="outline" size="sm" className="rounded-full" disabled={busy} onClick={() => senden("PATCH", { id: k.id, status: k.status === "aktiv" ? "pausiert" : "aktiv" })}>
-                    {k.status === "aktiv" ? "Pausieren" : "Fortsetzen"}
-                  </Button>
-                )}
-                {k.status !== "beendet" ? (
-                  <Button variant="outline" size="sm" className="rounded-full" disabled={busy} onClick={() => senden("PATCH", { id: k.id, status: "beendet" }, "Kanal beendet")}>
-                    Beenden
-                  </Button>
-                ) : (
-                  <Button variant="outline" size="sm" className="rounded-full" disabled={busy} onClick={() => senden("PATCH", { id: k.id, status: "aktiv" })}>
-                    Wieder aufnehmen
-                  </Button>
-                )}
+        {data?.kanaele.map((k) => {
+          const z = ZUSTAND[k.status.zustand]
+          return (
+            <article key={k.id} className="space-y-3 rounded-2xl border border-border/70 p-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="font-medium text-foreground">
+                  {k.name}
+                  {k.label ? <span className="font-normal text-muted-foreground"> · {k.label}</span> : null}
+                </p>
+                <span className={`rounded-full px-2 py-0.5 text-[0.7rem] font-semibold ${z.cls}`}>{z.label}</span>
+                {k.kostenpflichtig && <span className="rounded-full bg-muted px-2 py-0.5 text-[0.7rem] font-medium text-muted-foreground">kostenpflichtig</span>}
+                <div className="ml-auto flex flex-wrap gap-2">
+                  {k.status.aktionen.map((a) => (
+                    <Button
+                      key={a}
+                      variant="outline"
+                      size="sm"
+                      className="rounded-full"
+                      disabled={busy}
+                      onClick={() => senden("POST", { channel: k.id, aktion: a }, a === "zurueckziehen" ? `${k.name} beendet` : undefined)}
+                    >
+                      {a === "veroeffentlichen" && k.status.zustand === "beendet" ? "Wieder aufnehmen" : AKTION[a]}
+                    </Button>
+                  ))}
+                </div>
               </div>
-            </div>
-            {k.url && <Kopierfeld wert={k.url} label="Link" id={`${k.id}:url`} kopiert={kopiert} onKopieren={kopieren} />}
-            {k.adresse && <Kopierfeld wert={k.adresse} label="Bewerbungsadresse" id={`${k.id}:mail`} kopiert={kopiert} onKopieren={kopieren} />}
-            <label className="flex items-center gap-2 text-xs text-muted-foreground">
-              Kosten in Euro
-              <Input
-                type="number"
-                min={0}
-                step={1}
-                inputMode="decimal"
-                className="h-8 w-28"
-                defaultValue={k.cost_cents != null ? k.cost_cents / 100 : ""}
-                onBlur={(e) => {
-                  const v = e.target.value.trim()
-                  const alt = k.cost_cents != null ? String(k.cost_cents / 100) : ""
-                  if (v !== alt) senden("PATCH", { id: k.id, kosten: v === "" ? null : Number(v) })
+              <p className="text-xs text-muted-foreground">
+                {k.status.hinweis ?? k.beschreibung}
+                {k.status.fehlend.length ? ` Es fehlt: ${k.status.fehlend.join(", ")}.` : ""}
+              </p>
+              {k.status.link && <Kopierfeld wert={k.status.link} label="Link" id={`${k.id}:url`} kopiert={kopiert} onKopieren={kopieren} />}
+              {k.status.adresse && <Kopierfeld wert={k.status.adresse} label="Bewerbungsadresse" id={`${k.id}:mail`} kopiert={kopiert} onKopieren={kopieren} />}
+              {k.kanalId && (
+                <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                  Kosten in Euro
+                  <Input
+                    type="number"
+                    min={0}
+                    step={1}
+                    inputMode="decimal"
+                    className="h-8 w-28"
+                    defaultValue={k.kostenCent != null ? k.kostenCent / 100 : ""}
+                    onBlur={(e) => {
+                      const v = e.target.value.trim()
+                      const alt = k.kostenCent != null ? String(k.kostenCent / 100) : ""
+                      if (v !== alt) senden("PATCH", { channel: k.id, kosten: v === "" ? null : Number(v) })
+                    }}
+                  />
+                </label>
+              )}
+            </article>
+          )
+        })}
+
+        {data && (
+          <div className="space-y-2">
+            <p className="text-sm font-medium text-foreground">Kanal hinzufügen</p>
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <Select value={neu} onValueChange={setNeu}>
+                <SelectTrigger className="sm:w-64" aria-label="Kanal wählen">
+                  <SelectValue placeholder="Kanal wählen" />
+                </SelectTrigger>
+                <SelectContent>
+                  {data.auswahl.map((a) => (
+                    <SelectItem key={a.id} value={a.id} disabled={!a.verfuegbar}>
+                      {a.name}
+                      {!a.verfuegbar ? " (noch nicht angebunden)" : a.kostenpflichtig ? " (kostenpflichtig)" : ""}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Input className="sm:w-56" placeholder="Notiz, etwa „Post vom 3. 12.“" value={label} maxLength={80} onChange={(e) => setLabel(e.target.value)} aria-label="Notiz zum Kanal" />
+              <Button
+                size="sm"
+                className="rounded-full"
+                disabled={busy || !neu}
+                onClick={async () => {
+                  if (await senden("POST", { channel: neu, aktion: "veroeffentlichen", label }, "Kanal angelegt")) {
+                    setNeu("")
+                    setLabel("")
+                  }
                 }}
-              />
-            </label>
-          </article>
-        ))}
-        {data?.kanaele.some((k) => k.channel === "feed") && (
-          <p className="text-xs text-muted-foreground">Den Kanal Stellen-Feed pausieren oder beenden nimmt die Stelle aus dem Feed deines Arbeitsbereichs.</p>
+              >
+                Hinzufügen
+              </Button>
+            </div>
+            {gewaehlt && (
+              <p className="text-xs text-muted-foreground">
+                {gewaehlt.beschreibung}
+                {laender(gewaehlt.laender) ? ` Reichweite: ${laender(gewaehlt.laender)}.` : ""}
+              </p>
+            )}
+          </div>
         )}
 
         {data && (

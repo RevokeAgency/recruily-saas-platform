@@ -219,6 +219,7 @@ export const MIGRATIONEN: MigrationProbe[] = [
   { nr: "042", was: "Revy, Etappe 4", table: "revy_deliveries", column: "booking_invite_id" },
   { nr: "044", was: "Stellenmodell und Feeds", table: "workspace_feed_tokens" },
   { nr: "045", was: "Kanäle je Stelle", table: "job_channels" },
+  { nr: "046", was: "Datenmodell für bezahlte Kanäle", table: "channel_accounts" },
 ]
 
 function fehltObjekt(msg: string, code?: string): boolean {

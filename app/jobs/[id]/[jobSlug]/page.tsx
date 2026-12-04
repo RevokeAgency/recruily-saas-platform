@@ -25,7 +25,7 @@ function anonClient() {
 async function resolve(
   customerSlug: string,
   jobSlug: string,
-): Promise<{ job: PublicJob; logoUrl: string | null; canonical: CanonicalJob } | null> {
+): Promise<{ job: PublicJob; logoUrl: string | null; canonical: CanonicalJob; googleAus: boolean } | null> {
   const supabase = anonClient()
   const { data, error } = await supabase.rpc("public_job_by_slug", {
     p_customer_slug: customerSlug,
@@ -56,6 +56,8 @@ async function resolve(
     },
     logoUrl: (d.logo_url as string) ?? null,
     canonical,
+    // Kanal Google for Jobs pausiert oder beendet (Migration 046): keine Auszeichnung.
+    googleAus: d.google_jobs_aus === true,
   }
 }
 
@@ -104,7 +106,7 @@ export default async function PublicJobPage(
   if (!res) notFound()
 
   // Google for Jobs: strukturierte Daten für die Jobsuche (lib/jobs/canonical.ts).
-  const jsonLd = toJsonLd(res.canonical)
+  const jsonLd = res.googleAus ? null : toJsonLd(res.canonical)
 
   return (
     <>

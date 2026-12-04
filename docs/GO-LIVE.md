@@ -496,6 +496,11 @@ Supabase eingespielt. Reihenfolge egal, alle additiv:
       Kanäle je Stelle mit Quelltoken, Herkunft auf der Bewerbung, Schwelle
       für die Auswertung. Nach 044 einspielen. Lokal getestet. Details in
       `scripts/045_job_channels.md`.
+- [ ] `scripts/046_channel_adapters.sql` *(neu, 04.12.2026)*: **Outbound, Etappe 4.**
+      Datenmodell für bezahlte Kanäle (GOhiring, VONQ) ohne Anbindung:
+      Einordnung der Stelle, Ansprechperson, weitere Einsatzorte, Angaben zum
+      Unternehmen, Anbieterdaten am Kanal, Konten bei Anbietern. Nach 045
+      einspielen. Lokal getestet. Details in `scripts/046_channel_adapters.md`.
 - [ ] **Entscheiden, ob die Beispiele für das gemeinsame Modell gelöscht
       werden** (auskommentierter Schritt am Ende von 029). Das gemeinsame
       Training ist abgeschaltet, der Export antwortet mit 403.

@@ -22,14 +22,48 @@ export type EmploymentType = (typeof EMPLOYMENT_TYPES)[number]
 export const SALARY_PERIODS = ["HOUR", "DAY", "WEEK", "MONTH", "YEAR"] as const
 export type SalaryPeriod = (typeof SALARY_PERIODS)[number]
 
-/** Spalten, die für die kanonische Darstellung gelesen werden. Jede Abfrage für externe Ausgaben nimmt genau diese. */
-export const CANONICAL_JOB_COLUMNS = [
+/** Karrierestufe (Migration 046). Anbieter haben eigene Listen, abgebildet in lib/jobs/channels. */
+export const SENIORITIES = {
+  ausbildung: "Ausbildung oder Praktikum",
+  einstieg: "Berufseinstieg",
+  erfahren: "Mit Berufserfahrung",
+  fuehrung: "Führungskraft",
+  geschaeftsleitung: "Geschäftsleitung",
+} as const
+export type Seniority = keyof typeof SENIORITIES
+
+/** Höchster verlangter Abschluss (Migration 046). */
+export const EDUCATION_LEVELS = {
+  keiner: "Kein Abschluss nötig",
+  pflichtschule: "Pflichtschule",
+  lehre: "Lehre oder Berufsausbildung",
+  matura: "Matura oder Abitur",
+  bachelor: "Bachelor",
+  master: "Master oder Diplom",
+  promotion: "Promotion",
+} as const
+export type EducationLevel = keyof typeof EDUCATION_LEVELS
+
+/** Spalten bis Migration 044. Rückfall, solange 046 fehlt. */
+export const CANONICAL_JOB_COLUMNS_044 = [
   "id", "user_id", "title", "company", "description", "location", "employment_type", "salary_range",
   "required_skills", "years_experience", "is_active", "public_slug", "created_at", "updated_at",
   "employment_types", "remote_percent", "address_street", "address_postal_code", "address_locality",
   "address_region", "address_country", "salary_min", "salary_max", "salary_period", "salary_currency",
   "published_at", "valid_through", "external_ref",
 ].join(", ")
+
+/** Spalten, die für die kanonische Darstellung gelesen werden. Jede Abfrage für externe Ausgaben nimmt genau diese. */
+export const CANONICAL_JOB_COLUMNS = [
+  CANONICAL_JOB_COLUMNS_044,
+  "job_category", "industry", "seniority", "education_level", "weekly_hours_min", "weekly_hours_max",
+  "experience_years", "contact_name", "contact_email", "extra_locations",
+].join(", ")
+
+/** Fehlt eine Spalte aus 046 (oder 044)? Dann mit den älteren Spalten erneut lesen. */
+export function isMissingColumnError(message: string | undefined): boolean {
+  return /column|does not exist|schema cache/i.test(message ?? "")
+}
 
 /** Eingang: eine Zeile aus jobs (oder aus public_job_by_slug). Neue Felder optional, solange 044 fehlt. */
 export interface JobRow {
@@ -60,6 +94,25 @@ export interface JobRow {
   published_at?: string | null
   valid_through?: string | null
   external_ref?: string | null
+  job_category?: string | null
+  industry?: string | null
+  seniority?: string | null
+  education_level?: string | null
+  weekly_hours_min?: number | string | null
+  weekly_hours_max?: number | string | null
+  experience_years?: number | null
+  /** Ansprechperson für bezahlte Kanäle. Nie in JSON-LD oder Feeds. */
+  contact_name?: string | null
+  contact_email?: string | null
+  extra_locations?: unknown
+}
+
+export interface Ort {
+  street: string | null
+  postalCode: string | null
+  locality: string | null
+  region: string | null
+  country: string | null
 }
 
 export interface CanonicalJob {
@@ -67,7 +120,7 @@ export interface CanonicalJob {
   externalRef: string | null
   title: string
   description: { text: string; html: string }
-  company: { name: string; logoUrl: string | null }
+  company: { name: string; logoUrl: string | null; description: string | null; website: string | null }
   /** Öffentliche Stellenseite, zugleich der Bewerbungsweg (directApply). */
   url: string
   employmentTypes: EmploymentType[]
@@ -77,6 +130,14 @@ export interface CanonicalJob {
   /** Freitext des Gehalts, auch wenn er sich nicht in Zahlen lesen lässt. */
   salaryText: string | null
   requirements: { skills: string[]; experience: string | null }
+  /** Einordnung für Anbieter mit eigenen Listen (Migration 046). */
+  classification: { category: string | null; industry: string | null; seniority: Seniority | null; educationLevel: EducationLevel | null }
+  workHours: { min: number | null; max: number | null }
+  /** Verlangte Berufserfahrung in Jahren, aus dem Feld oder dem Freitext. */
+  experienceYears: number | null
+  /** Ansprechperson. Nur für Kanäle, die sie verlangen, nie in JSON-LD oder Feeds. */
+  contact: { name: string; email: string } | null
+  extraLocations: Ort[]
   datePosted: string | null
   validThrough: string | null
   status: { active: boolean; published: boolean; expired: boolean }
@@ -185,7 +246,25 @@ export function isPublished(row: Pick<JobRow, "is_active" | "published_at" | "va
 
 // ── Die eine Funktion ────────────────────────────────────────────────────────
 
-export function toCanonical(row: JobRow, ctx: { url: string; logoUrl?: string | null; now?: Date }): CanonicalJob {
+function orte(raw: unknown): Ort[] {
+  if (!Array.isArray(raw)) return []
+  return raw
+    .filter((o): o is Record<string, unknown> => !!o && typeof o === "object")
+    .map((o) => ({
+      street: typeof o.street === "string" ? trimmed(o.street) : null,
+      postalCode: typeof o.postalCode === "string" ? trimmed(o.postalCode) : null,
+      locality: typeof o.locality === "string" ? trimmed(o.locality) : null,
+      region: typeof o.region === "string" ? trimmed(o.region) : null,
+      country: typeof o.country === "string" && /^[A-Z]{2}$/.test(o.country) ? o.country : null,
+    }))
+    .filter((o) => o.locality || o.postalCode)
+    .slice(0, 20)
+}
+
+export function toCanonical(
+  row: JobRow,
+  ctx: { url: string; logoUrl?: string | null; now?: Date; company?: { description?: string | null; website?: string | null } },
+): CanonicalJob {
   const now = ctx.now ?? new Date()
   const loc = trimmed(row.location)
 
@@ -220,7 +299,12 @@ export function toCanonical(row: JobRow, ctx: { url: string; logoUrl?: string | 
     externalRef: trimmed(row.external_ref),
     title: (row.title ?? "").trim(),
     description: { text, html: text ? descriptionHtml(text) : "" },
-    company: { name: (row.company ?? "").trim(), logoUrl: ctx.logoUrl ?? null },
+    company: {
+      name: (row.company ?? "").trim(),
+      logoUrl: ctx.logoUrl ?? null,
+      description: trimmed(ctx.company?.description),
+      website: trimmed(ctx.company?.website),
+    },
     url: ctx.url,
     employmentTypes,
     remote: { percent, fullyRemote: percent === 100 },
@@ -235,6 +319,16 @@ export function toCanonical(row: JobRow, ctx: { url: string; logoUrl?: string | 
     salary,
     salaryText: trimmed(row.salary_range),
     requirements: { skills: (row.required_skills ?? []).filter(Boolean), experience: trimmed(row.years_experience) },
+    classification: {
+      category: trimmed(row.job_category),
+      industry: trimmed(row.industry),
+      seniority: row.seniority && row.seniority in SENIORITIES ? (row.seniority as Seniority) : null,
+      educationLevel: row.education_level && row.education_level in EDUCATION_LEVELS ? (row.education_level as EducationLevel) : null,
+    },
+    workHours: { min: num(row.weekly_hours_min), max: num(row.weekly_hours_max) },
+    experienceYears: row.experience_years ?? (Number(trimmed(row.years_experience)?.match(/\d{1,2}/)?.[0]) || null),
+    contact: trimmed(row.contact_name) && trimmed(row.contact_email) ? { name: trimmed(row.contact_name)!, email: trimmed(row.contact_email)! } : null,
+    extraLocations: orte(row.extra_locations),
     datePosted,
     validThrough: row.valid_through ?? null,
     status: { active: !!row.is_active, published, expired },
@@ -252,14 +346,12 @@ export interface GoogleCheck {
 
 /** Prüfung gegen die Pflicht- und empfohlenen Felder von Google for Jobs. */
 export function googleCheck(c: CanonicalJob): GoogleCheck {
-  const fehler: string[] = []
+  // Pflichtfelder aus derselben Liste wie die Kanäle (FELDER, GOOGLE_PFLICHTFELDER).
+  const fehler = fehlendePflichtfelder(c, GOOGLE_PFLICHTFELDER).map((f) =>
+    f === "arbeitsort" ? "Arbeitsort fehlt (oder bei reiner Remote-Stelle das Land)" : `${FELDER[f].label} fehlt`,
+  )
   const hinweise: string[] = []
-  if (!c.title) fehler.push("Titel fehlt")
-  if (!c.description.text) fehler.push("Beschreibung fehlt")
-  if (!c.datePosted) fehler.push("Veröffentlichungsdatum fehlt")
-  if (!c.company.name) fehler.push("Arbeitgeber fehlt")
   const hatOrt = !!(c.location.locality || c.location.street || c.location.postalCode)
-  if (!hatOrt && !(c.remote.fullyRemote && c.location.country)) fehler.push("Arbeitsort fehlt (oder bei reiner Remote-Stelle das Land)")
   if (!c.validThrough) hinweise.push("Gültig bis fehlt")
   if (!c.salary) hinweise.push("Gehalt fehlt oder ist nicht als Zahl lesbar")
   if (hatOrt && !c.location.country) hinweise.push("Land fehlt")
@@ -268,6 +360,76 @@ export function googleCheck(c: CanonicalJob): GoogleCheck {
   if (hatOrt && !c.location.region) hinweise.push("Bundesland oder Region fehlt")
   return { fehler, hinweise }
 }
+
+// ── Pflichtfelder für Kanäle ────────────────────────────────────────────────
+
+const hatOrt = (c: CanonicalJob) => !!(c.location.locality || c.location.street || c.location.postalCode)
+
+/**
+ * Felder, die ein Kanal verlangen kann (JobChannel.meta.pflichtfelder in
+ * lib/jobs/channels/types.ts). Die Oberfläche zeigt, was fehlt, ohne den
+ * Kanal zu kennen.
+ */
+export const FELDER = {
+  titel: { label: "Titel", da: (c: CanonicalJob) => !!c.title },
+  beschreibung: { label: "Beschreibung", da: (c: CanonicalJob) => !!c.description.text },
+  arbeitgeber: { label: "Arbeitgeber", da: (c: CanonicalJob) => !!c.company.name },
+  veroeffentlicht: { label: "Veröffentlichungsdatum", da: (c: CanonicalJob) => !!c.datePosted },
+  arbeitsort: { label: "Arbeitsort", da: (c: CanonicalJob) => hatOrt(c) || (c.remote.fullyRemote && !!c.location.country) },
+  postleitzahl: { label: "Postleitzahl", da: (c: CanonicalJob) => !!c.location.postalCode },
+  land: { label: "Land", da: (c: CanonicalJob) => !!c.location.country },
+  anstellungsart: { label: "Beschäftigungsart", da: (c: CanonicalJob) => c.employmentTypes.length > 0 },
+  gehalt: { label: "Gehalt als Zahl", da: (c: CanonicalJob) => !!c.salary },
+  gueltigBis: { label: "Gültig bis", da: (c: CanonicalJob) => !!c.validThrough },
+  stellenseite: { label: "Öffentliche Stellenseite", da: (c: CanonicalJob) => !!c.url },
+  logo: { label: "Logo", da: (c: CanonicalJob) => !!c.company.logoUrl },
+  firmenbeschreibung: { label: "Beschreibung des Unternehmens", da: (c: CanonicalJob) => !!c.company.description },
+  taetigkeitsfeld: { label: "Tätigkeitsfeld", da: (c: CanonicalJob) => !!c.classification.category },
+  branche: { label: "Branche", da: (c: CanonicalJob) => !!c.classification.industry },
+  karrierestufe: { label: "Karrierestufe", da: (c: CanonicalJob) => !!c.classification.seniority },
+  abschluss: { label: "Abschluss", da: (c: CanonicalJob) => !!c.classification.educationLevel },
+  wochenstunden: { label: "Wochenstunden", da: (c: CanonicalJob) => c.workHours.min != null || c.workHours.max != null },
+  erfahrung: { label: "Berufserfahrung in Jahren", da: (c: CanonicalJob) => c.experienceYears != null },
+  ansprechperson: { label: "Ansprechperson mit E-Mail", da: (c: CanonicalJob) => !!c.contact },
+} as const
+export type Pflichtfeld = keyof typeof FELDER
+
+/** Was Google for Jobs zwingend verlangt. */
+export const GOOGLE_PFLICHTFELDER = ["titel", "beschreibung", "veroeffentlicht", "arbeitgeber", "arbeitsort"] as const satisfies readonly Pflichtfeld[]
+
+/** Welche der verlangten Felder fehlen. */
+export function fehlendePflichtfelder(c: CanonicalJob, felder: readonly Pflichtfeld[]): Pflichtfeld[] {
+  return felder.filter((f) => !FELDER[f].da(c))
+}
+
+const GOOGLE_EDUCATION: Record<EducationLevel, string> = {
+  keiner: "no requirements",
+  pflichtschule: "high school",
+  lehre: "professional certificate",
+  matura: "high school",
+  bachelor: "bachelor degree",
+  master: "postgraduate degree",
+  promotion: "postgraduate degree",
+}
+
+const stunden = (n: number) => n.toLocaleString("de-AT", { maximumFractionDigits: 1 })
+
+/** Wochenstunden als Text, etwa „30 bis 38,5 Stunden pro Woche“. */
+export function workHoursText(c: CanonicalJob): string | null {
+  const { min, max } = c.workHours
+  if (min == null && max == null) return null
+  if (min != null && max != null && min !== max) return `${stunden(min)} bis ${stunden(max)} Stunden pro Woche`
+  return `${stunden((min ?? max)!)} Stunden pro Woche`
+}
+
+const ortAdresse = (o: Ort) => ({
+  "@type": "PostalAddress",
+  ...(o.street ? { streetAddress: o.street } : {}),
+  ...(o.locality ? { addressLocality: o.locality } : {}),
+  ...(o.postalCode ? { postalCode: o.postalCode } : {}),
+  ...(o.region ? { addressRegion: o.region } : {}),
+  ...(o.country ? { addressCountry: o.country } : {}),
+})
 
 /**
  * JSON-LD für die Stellenseite. Nur für veröffentlichte, nicht abgelaufene
@@ -306,18 +468,22 @@ export function toJsonLd(c: CanonicalJob): Record<string, unknown> | null {
   }
   const l = c.location
   if (l.locality || l.street || l.postalCode) {
-    data.jobLocation = {
-      "@type": "Place",
-      address: {
-        "@type": "PostalAddress",
-        ...(l.street ? { streetAddress: l.street } : {}),
-        ...(l.locality ? { addressLocality: l.locality } : {}),
-        ...(l.postalCode ? { postalCode: l.postalCode } : {}),
-        ...(l.region ? { addressRegion: l.region } : {}),
-        ...(l.country ? { addressCountry: l.country } : {}),
-      },
-    }
+    const haupt = { "@type": "Place", address: ortAdresse(l) }
+    data.jobLocation = c.extraLocations.length ? [haupt, ...c.extraLocations.map((o) => ({ "@type": "Place", address: ortAdresse(o) }))] : haupt
   }
+  // Optionale Angaben, die Google für Filter nutzt.
+  if (c.classification.category) data.occupationalCategory = c.classification.category
+  if (c.classification.industry) data.industry = c.classification.industry
+  if (c.classification.educationLevel) {
+    const cat = GOOGLE_EDUCATION[c.classification.educationLevel]
+    data.educationRequirements = cat === "no requirements" ? cat : { "@type": "EducationalOccupationalCredential", credentialCategory: cat }
+  }
+  if (c.experienceYears != null) {
+    data.experienceRequirements =
+      c.experienceYears === 0 ? "no requirements" : { "@type": "OccupationalExperienceRequirements", monthsOfExperience: c.experienceYears * 12 }
+  }
+  const wh = workHoursText(c)
+  if (wh) data.workHours = wh
   // Reine Remote-Stellen braucht Google mit dem Land, in dem man arbeiten darf.
   if (c.remote.fullyRemote && l.country) {
     data.jobLocationType = "TELECOMMUTE"
@@ -382,6 +548,9 @@ export function toFeedXml(jobs: CanonicalJob[], meta: { publisher: string; publi
       `    <salary>${cdata(gehalt)}</salary>`,
       `    <jobtype>${cdata(c.employmentTypes.map((t) => XML_JOBTYPE[t]).join(", "))}</jobtype>`,
       ...(c.validThrough ? [`    <expirationdate>${cdata(new Date(c.validThrough).toUTCString())}</expirationdate>`] : []),
+      ...(c.classification.category ? [`    <category>${cdata(c.classification.category)}</category>`] : []),
+      ...(c.classification.educationLevel ? [`    <education>${cdata(EDUCATION_LEVELS[c.classification.educationLevel])}</education>`] : []),
+      ...(c.experienceYears != null ? [`    <experience>${cdata(`${c.experienceYears} Jahre`)}</experience>`] : []),
       ...(c.remote.fullyRemote ? [`    <remotetype>${cdata("Fully remote")}</remotetype>`] : c.remote.percent ? [`    <remotetype>${cdata("Hybrid remote")}</remotetype>`] : []),
       "  </job>",
     ].join("\n")
@@ -419,6 +588,13 @@ export function toFeedJson(jobs: CanonicalJob[], meta: { publisher: string; publ
       salaryText: c.salaryText,
       skills: c.requirements.skills,
       experience: c.requirements.experience,
+      experienceYears: c.experienceYears,
+      category: c.classification.category,
+      industry: c.classification.industry,
+      seniority: c.classification.seniority,
+      educationLevel: c.classification.educationLevel,
+      weeklyHours: c.workHours.min != null || c.workHours.max != null ? { min: c.workHours.min, max: c.workHours.max } : null,
+      extraLocations: c.extraLocations,
       datePosted: c.datePosted,
       validThrough: c.validThrough,
     })),

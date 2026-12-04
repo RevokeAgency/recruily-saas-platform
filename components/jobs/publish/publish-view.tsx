@@ -12,7 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import type { CanonicalJob, EmploymentType, GoogleCheck, JobRow, SalaryPeriod } from "@/lib/jobs/canonical"
+import { EDUCATION_LEVELS, SENIORITIES, type CanonicalJob, type EmploymentType, type GoogleCheck, type JobRow, type SalaryPeriod } from "@/lib/jobs/canonical"
 import { AdCheckCard } from "./ad-check-card"
 import { ChannelsCard } from "./channels-card"
 
@@ -73,7 +73,19 @@ type Form = {
   salary_period: string
   salary_currency: string
   external_ref: string
+  job_category: string
+  industry: string
+  seniority: string
+  education_level: string
+  weekly_hours_min: string
+  weekly_hours_max: string
+  experience_years: string
+  contact_name: string
+  contact_email: string
 }
+
+/** Platzhalter für „nicht angegeben“ in Auswahllisten (Radix erlaubt keinen leeren Wert). */
+const KEINE = "keine"
 
 /** Formular aus der Zeile, leere Felder vorbelegt mit dem, was Revetly aus den alten Angaben ableitet. */
 function formFrom(job: JobRow, c: CanonicalJob): Form {
@@ -91,6 +103,15 @@ function formFrom(job: JobRow, c: CanonicalJob): Form {
     salary_period: s(job.salary_period ?? c.salary?.period),
     salary_currency: s(job.salary_currency ?? c.salary?.currency ?? "EUR"),
     external_ref: s(job.external_ref),
+    job_category: s(job.job_category),
+    industry: s(job.industry),
+    seniority: s(job.seniority),
+    education_level: s(job.education_level),
+    weekly_hours_min: s(job.weekly_hours_min),
+    weekly_hours_max: s(job.weekly_hours_max),
+    experience_years: s(job.experience_years ?? c.experienceYears),
+    contact_name: s(job.contact_name),
+    contact_email: s(job.contact_email),
   }
 }
 
@@ -214,6 +235,44 @@ export function PublishView({ jobId }: { jobId: string }) {
                   <Input value={form.salary_currency} maxLength={3} onChange={(e) => setForm({ ...form, salary_currency: e.target.value.toUpperCase() })} aria-label="Währung" />
                 </div>
                 <p className="mt-1.5 text-xs text-muted-foreground">In Österreich muss jede Stellenanzeige das Mindestentgelt nennen. Der Text aus dem Feld Gehalt der Stelle bleibt die Anzeige auf der Stellenseite.</p>
+              </div>
+
+              <div className="space-y-4 border-t border-border/60 pt-5">
+                <div>
+                  <p className="text-sm font-semibold text-foreground">Einordnung</p>
+                  <p className="text-xs text-muted-foreground">Optional. Jobsuchen nutzen sie für Filter, bezahlte Kanäle verlangen einen Teil davon. Die Ansprechperson geht nur an Kanäle, die sie verlangen, nie auf die Stellenseite oder in den Feed.</p>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Feld label="Tätigkeitsfeld, etwa Logistik" value={form.job_category} onChange={(v) => setForm({ ...form, job_category: v })} />
+                  <Feld label="Branche, etwa Handel" value={form.industry} onChange={(v) => setForm({ ...form, industry: v })} />
+                  <div>
+                    <Label className="mb-1.5 block">Karrierestufe</Label>
+                    <Select value={form.seniority || KEINE} onValueChange={(v) => setForm({ ...form, seniority: v === KEINE ? "" : v })}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value={KEINE}>Nicht angegeben</SelectItem>
+                        {Object.entries(SENIORITIES).map(([k, l]) => <SelectItem key={k} value={k}>{l}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label className="mb-1.5 block">Abschluss</Label>
+                    <Select value={form.education_level || KEINE} onValueChange={(v) => setForm({ ...form, education_level: v === KEINE ? "" : v })}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value={KEINE}>Nicht angegeben</SelectItem>
+                        {Object.entries(EDUCATION_LEVELS).map(([k, l]) => <SelectItem key={k} value={k}>{l}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <Feld label="Stunden pro Woche von" value={form.weekly_hours_min} onChange={(v) => setForm({ ...form, weekly_hours_min: v })} />
+                    <Feld label="bis" value={form.weekly_hours_max} onChange={(v) => setForm({ ...form, weekly_hours_max: v })} />
+                  </div>
+                  <Feld label="Berufserfahrung in Jahren" value={form.experience_years} onChange={(v) => setForm({ ...form, experience_years: v })} />
+                  <Feld label="Ansprechperson" value={form.contact_name} onChange={(v) => setForm({ ...form, contact_name: v })} />
+                  <Feld label="E-Mail der Ansprechperson" value={form.contact_email} onChange={(v) => setForm({ ...form, contact_email: v })} />
+                </div>
               </div>
 
               <Button
