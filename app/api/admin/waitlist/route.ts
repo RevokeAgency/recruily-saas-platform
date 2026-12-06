@@ -1,6 +1,6 @@
 import { adminEmailOrNull } from "@/lib/admin/access"
 import { sendWaitlistLaunch } from "@/lib/email/waitlist"
-import { isWaitlistMode } from "@/lib/launch"
+import { registrationOpen } from "@/lib/launch"
 import { purgePending, sendLaunchBatch, waitlistDb, waitlistStats } from "@/lib/waitlist/store"
 import { unsubscribeToken } from "@/lib/waitlist/token"
 import { absoluteUrl } from "@/lib/site"
@@ -18,7 +18,7 @@ export async function GET() {
   const db = waitlistDb()
   const stats = db ? await waitlistStats(db) : null
   if (!stats) return Response.json({ error: "Warteliste nicht erreichbar (Migration 037?)" }, { status: 503 })
-  return Response.json({ ...stats, waitlistMode: isWaitlistMode() })
+  return Response.json({ ...stats, waitlistMode: !registrationOpen() })
 }
 
 export async function POST(req: Request) {
@@ -40,9 +40,9 @@ export async function POST(req: Request) {
 
     if (action === "send") {
       // Solange die Coming-Soon-Seite aktiv ist, führt "Jetzt starten" ins Leere.
-      if (isWaitlistMode()) {
+      if (!registrationOpen()) {
         return Response.json(
-          { error: "Revetly ist noch im Wartelisten-Modus. Erst NEXT_PUBLIC_LAUNCH_MODE entfernen und neu deployen." },
+          { error: "Die Registrierung ist noch zu (Warteliste oder Landing). Erst NEXT_PUBLIC_LAUNCH_MODE entfernen und neu deployen." },
           { status: 409 },
         )
       }

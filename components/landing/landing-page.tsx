@@ -1,7 +1,7 @@
 "use client"
 
 import dynamic from "next/dynamic"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { RvNavbar } from "@/components/landing/rv-navbar"
 import { RvHero } from "@/components/landing/rv-hero"
 import { RvProblem } from "@/components/landing/rv-problem"
@@ -34,6 +34,18 @@ export function LandingPage() {
     setLoginLoaded(true)
     setLoginOpen(true)
   }
+
+  // /?anmelden=1 öffnet das Anmeldefenster. Dorthin schickt der Proxy
+  // abgemeldete Besucher, solange die Registrierung zu ist (lib/launch.ts).
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    if (!params.has("anmelden")) return
+    params.delete("anmelden")
+    const rest = params.toString()
+    window.history.replaceState(null, "", rest ? `/?${rest}` : "/")
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- einmalig aus der Adresse, wie auf der Wartelisten-Seite
+    openLogin()
+  }, [])
 
   return (
     <div className="min-h-screen bg-white font-sans">

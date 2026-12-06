@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
+import { signupHref, signupLabel } from "@/lib/launch"
 import { useRouter } from "next/navigation"
 import { Loader2 } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
@@ -130,11 +131,11 @@ export function LoginModal({ open, onOpenChange, showRegister = true }: LoginMod
         {showRegister && <div className="text-center text-sm text-muted-foreground mt-4">
           {"Noch kein Konto? "}
           <Link
-            href="/auth/register"
+            href={signupHref("/auth/register")}
             className="text-[var(--rv-green-deep)] font-medium hover:underline"
             onClick={() => onOpenChange(false)}
           >
-            Registrieren
+            {signupLabel("Registrieren")}
           </Link>
         </div>}
       </DialogContent>

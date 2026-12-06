@@ -2,6 +2,7 @@
 
 import { Fragment, useState } from "react"
 import Link from "next/link"
+import { signupHref, signupLabel } from "@/lib/launch"
 import { Check, Minus } from "lucide-react"
 
 import { useReveal } from "@/lib/hooks/useReveal"
@@ -334,13 +335,13 @@ export function RvPricing() {
                   <Link href="/kontakt?thema=vertrieb">{tier.cta}</Link>
                 ) : (
                   <Link
-                    href={
+                    href={signupHref(
                       tier.name === "Free"
                         ? "/auth/register"
-                        : `/auth/register?plan=${tier.name.toLowerCase()}&interval=${yearly ? "yearly" : "monthly"}`
-                    }
+                        : `/auth/register?plan=${tier.name.toLowerCase()}&interval=${yearly ? "yearly" : "monthly"}`,
+                    )}
                   >
-                    {tier.cta}
+                    {signupLabel(tier.cta)}
                   </Link>
                 )}
               </RvButton>

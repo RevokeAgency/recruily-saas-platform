@@ -2,6 +2,7 @@
 
 import { Fragment, useEffect, useRef } from "react"
 import Link from "next/link"
+import { signupHref, signupLabel } from "@/lib/launch"
 import { Check } from "lucide-react"
 
 import { RvArrowIcon, RvButton } from "./rv-button"
@@ -140,8 +141,8 @@ export function RvHero() {
           </p>
           <div className="flex flex-col items-start gap-3">
             <RvButton variant="grad" size="lg" asChild>
-              <Link href="/auth/register">
-                Erste Stelle kostenlos testen
+              <Link href={signupHref("/auth/register")}>
+                {signupLabel("Erste Stelle kostenlos testen")}
                 <RvArrowIcon />
               </Link>
             </RvButton>

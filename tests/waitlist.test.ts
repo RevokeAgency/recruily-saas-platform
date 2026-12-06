@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 
-import { COMING_SOON_PATH, launchGate, launchMode, type LaunchMode } from "@/lib/launch"
+import { COMING_SOON_PATH, WAITLIST_PATH, launchGate, launchMode, registrationOpen, signupHref, signupLabel, type LaunchMode } from "@/lib/launch"
 import {
   createConfirmToken,
   hashConfirmToken,
@@ -29,6 +29,30 @@ describe("Launch-Schalter", () => {
     expect(launchMode("live")).toBe("live")
     expect(launchMode(" Waitlist ")).toBe("waitlist")
     expect(launchMode("irgendwas")).toBe("live")
+    expect(launchMode("Landing")).toBe("landing")
+  })
+
+  it("Landing: Startseite zeigt die Landing Page, Registrierung führt auf die Warteliste", () => {
+    expect(gate("landing", "/")).toEqual({ type: "next", preview: false })
+    expect(gate("landing", WAITLIST_PATH)).toEqual({ type: "next", preview: false })
+    expect(gate("landing", "/auth/register?plan=starter")).toMatchObject({ type: "redirect", pathname: WAITLIST_PATH })
+    expect(gate("landing", "/auth/register/x")).toMatchObject({ type: "redirect", pathname: WAITLIST_PATH })
+    expect(gate("landing", "/blog")).toEqual({ type: "next", preview: false })
+    expect(gate("landing", "/jobs/berger/lager")).toEqual({ type: "next", preview: false })
+    expect(gate("landing", COMING_SOON_PATH)).toMatchObject({ type: "redirect", pathname: "/" })
+  })
+
+  it("Knöpfe zur Registrierung folgen dem Modus", () => {
+    expect([registrationOpen("live"), registrationOpen("landing"), registrationOpen("waitlist")]).toEqual([true, false, false])
+    expect(signupHref("/auth/register?plan=growth", "live")).toBe("/auth/register?plan=growth")
+    expect(signupHref("/auth/register?plan=growth", "landing")).toBe(WAITLIST_PATH)
+    expect(signupLabel("Gratis testen", "live")).toBe("Gratis testen")
+    expect(signupLabel("Gratis testen", "landing")).toBe("Auf die Warteliste")
+  })
+
+  it("nach dem Start nimmt die Warteliste niemanden mehr auf", () => {
+    expect(gate("live", WAITLIST_PATH)).toMatchObject({ type: "redirect", pathname: "/" })
+    expect(gate("live", "/warteliste/bestaetigen/abc")).toEqual({ type: "next", preview: false })
   })
 
   it("live: alles läuft normal, die Coming-Soon-Seite hat keine eigene Adresse", () => {

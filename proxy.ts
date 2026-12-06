@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 
 import { updateSession } from '@/lib/supabase/middleware'
-import { PREVIEW_COOKIE, PREVIEW_MAX_AGE, launchGate, launchMode } from '@/lib/launch'
+import { PREVIEW_COOKIE, PREVIEW_MAX_AGE, launchGate, launchMode, registrationOpen } from '@/lib/launch'
 
 export async function proxy(request: NextRequest) {
   // Warteliste vor dem Start (lib/launch.ts): Startseite umleiten, Vorschau-
@@ -40,8 +40,9 @@ export async function proxy(request: NextRequest) {
   }
 
   return await updateSession(request, {
-    // Ohne Registrierung führt der Weg für nicht angemeldete Besucher zum Login.
-    loginPath: mode === 'waitlist' && !gate.preview ? '/?anmelden=1' : '/auth/register',
+    // Ohne Registrierung (Warteliste oder Landing) führt der Weg für nicht
+    // angemeldete Besucher zum Login.
+    loginPath: !registrationOpen(mode) && !gate.preview ? '/?anmelden=1' : '/auth/register',
   })
 }
 

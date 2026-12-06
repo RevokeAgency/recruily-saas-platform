@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { signupHref, signupLabel } from "@/lib/launch"
 import { ArrowUpRight, Play } from "lucide-react"
 
 import { useReveal } from "@/lib/hooks/useReveal"
@@ -34,7 +35,7 @@ export function RvCta() {
             </p>
             <div className="flex flex-wrap gap-3">
               <RvButton variant="light" size="lg" asChild>
-                <Link href="/auth/register">Erste Stelle kostenlos testen</Link>
+                <Link href={signupHref("/auth/register")}>{signupLabel("Erste Stelle kostenlos testen")}</Link>
               </RvButton>
               <RvButton
                 variant="ghost"

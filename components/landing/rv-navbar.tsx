@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
+import { signupHref, signupLabel } from "@/lib/launch"
 import Image from "next/image"
 import { Menu, X } from "lucide-react"
 
@@ -75,8 +76,8 @@ export function RvNavbar({ onLoginClick }: { onLoginClick?: () => void }) {
             Anmelden
           </RvButton>
           <RvButton variant="primary" size="sm" asChild>
-            <Link href="/auth/register">
-              Gratis testen
+            <Link href={signupHref("/auth/register")}>
+              {signupLabel("Gratis testen")}
               <RvArrowIcon />
             </Link>
           </RvButton>
@@ -114,8 +115,8 @@ export function RvNavbar({ onLoginClick }: { onLoginClick?: () => void }) {
                 Anmelden
               </RvButton>
               <RvButton variant="primary" asChild>
-                <Link href="/auth/register">
-                  Gratis testen
+                <Link href={signupHref("/auth/register")}>
+                  {signupLabel("Gratis testen")}
                   <RvArrowIcon />
                 </Link>
               </RvButton>

@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { signupHref, signupLabel } from "@/lib/launch"
 
 import { useReveal } from "@/lib/hooks/useReveal"
 import { RvButton } from "./rv-button"
@@ -74,7 +75,7 @@ export function RvHowItWorks() {
 
         <div className="reveal s5 mt-12 text-center">
           <RvButton variant="light" size="lg" asChild>
-            <Link href="/auth/register">Erste Stelle kostenlos testen</Link>
+            <Link href={signupHref("/auth/register")}>{signupLabel("Erste Stelle kostenlos testen")}</Link>
           </RvButton>
           <p className="mt-3.5 text-[.84rem] text-[rgba(12,26,22,.65)]">
             {`${PLANS.free.matches} Matches gratis · keine Kreditkarte`}

@@ -139,7 +139,9 @@ export function basisChecks(env: Env): CenterCheck[] {
   out.push(
     mode === "waitlist"
       ? { id: "launch_mode", name: "Warteliste", phase: "start", status: "info", detail: "Aktiv: Die Startseite zeigt die Warteliste, die Registrierung ist zu.", hint: "Am Starttag NEXT_PUBLIC_LAUNCH_MODE in Vercel löschen und neu deployen." }
-      : { id: "launch_mode", name: "Warteliste", phase: "start", status: "ok", detail: "Aus: Registrierung ist offen." },
+      : mode === "landing"
+        ? { id: "launch_mode", name: "Warteliste", phase: "start", status: "info", detail: "Landing Page ist offen, die Registrierung ist zu. Die Knöpfe führen auf die Warteliste unter /warteliste.", hint: "Am Starttag NEXT_PUBLIC_LAUNCH_MODE in Vercel löschen und neu deployen." }
+        : { id: "launch_mode", name: "Warteliste", phase: "start", status: "ok", detail: "Aus: Registrierung ist offen." },
   )
   if (env.VERCEL_ENV && env.VERCEL_ENV !== "production") {
     out.push({ id: "vercel_env", name: "Umgebung", phase: "jetzt", status: "warnung", detail: `Du siehst die Umgebung „${env.VERCEL_ENV}“. Die Prüfungen gelten für diese, nicht für Production.` })
