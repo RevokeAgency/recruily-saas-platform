@@ -1,9 +1,6 @@
-"use client"
-
 import Link from "next/link"
 import { ArrowUpRight, Clock3 } from "lucide-react"
 
-import { useReveal } from "@/lib/hooks/useReveal"
 import { getAllPosts, formatBlogDate, readingMinutes } from "@/lib/blog/posts"
 import { RvButton } from "./rv-button"
 import { RvCard } from "./rv-card"
@@ -16,12 +13,11 @@ import { RvCard } from "./rv-card"
  * der Besucher die Landing-Page nicht verliert.
  */
 export function RvBlog() {
-  const ref = useReveal()
   const posts = getAllPosts()
   const [lead, ...rest] = posts
 
   return (
-    <section id="blog" ref={ref} className="relative overflow-hidden bg-white py-[clamp(72px,9vw,130px)]">
+    <section id="blog" className="relative overflow-hidden bg-white py-[clamp(72px,9vw,130px)]">
       <div className="rv-patternbg" data-pattern="grid" />
       <div className="relative z-[1] mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <div className="reveal mb-14 flex flex-wrap items-end justify-between gap-6" data-dir="left">

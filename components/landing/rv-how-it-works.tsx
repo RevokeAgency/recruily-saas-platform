@@ -1,7 +1,6 @@
 import Link from "next/link"
 import { signupHref, signupLabel } from "@/lib/launch"
 
-import { useReveal } from "@/lib/hooks/useReveal"
 import { RvButton } from "./rv-button"
 import { PLANS } from "@/lib/plans"
 
@@ -32,10 +31,9 @@ const STEPS = [
 ]
 
 export function RvHowItWorks() {
-  const ref = useReveal()
 
   return (
-    <section id="ablauf" ref={ref} className="relative overflow-hidden bg-[image:var(--rv-gradient)] py-[clamp(72px,9vw,130px)]">
+    <section id="ablauf" className="relative overflow-hidden bg-[image:var(--rv-gradient)] py-[clamp(72px,9vw,130px)]">
       <div
         className="pointer-events-none absolute inset-0"
         style={{

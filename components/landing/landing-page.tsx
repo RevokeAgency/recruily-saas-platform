@@ -1,8 +1,5 @@
-"use client"
-
-import dynamic from "next/dynamic"
-import { useEffect, useState } from "react"
-import { RvNavbar } from "@/components/landing/rv-navbar"
+import { LandingNav } from "@/components/landing/landing-nav"
+import { RevealRoot } from "@/components/landing/reveal-root"
 import { RvHero } from "@/components/landing/rv-hero"
 import { RvProblem } from "@/components/landing/rv-problem"
 import { RvHowItWorks } from "@/components/landing/rv-how-it-works"
@@ -18,55 +15,40 @@ import { RvBlog } from "@/components/landing/rv-blog"
 import { RvCta } from "@/components/landing/rv-cta"
 import { RvFooter } from "@/components/landing/rv-footer"
 
-// Erst laden, wenn jemand auf "Anmelden" klickt: Das Fenster bringt den
-// Supabase-Client und die Dialog-Bausteine mit, die sonst jeder Besucher
-// der Startseite herunterlädt.
-const LoginModal = dynamic(() => import("@/components/landing/login-modal").then((m) => m.LoginModal), { ssr: false })
-
+// Server-Komponente. Nur Navigation mit Anmeldefenster (LandingNav) und die
+// interaktiven Abschnitte laufen im Browser; Abschnitte ohne Interaktion sind
+// Server-Komponenten und bekommen die Scroll-Einblendung über RevealRoot
+// (Performance-Audit 07.12.2026).
+//
 // Reihenfolge nach Positionierung v2: erst das Problem, dann der Ablauf als
 // Überblick, danach die Bausteine im Detail (Match Analyse, Gespräch,
 // Entscheidung beim Menschen, Automatik), dann für wen, Datenschutz, Preise.
 export function LandingPage() {
-  const [loginOpen, setLoginOpen] = useState(false)
-  // Einmal geöffnet, bleibt das Fenster eingehängt, damit es sauber ausblendet.
-  const [loginLoaded, setLoginLoaded] = useState(false)
-  const openLogin = () => {
-    setLoginLoaded(true)
-    setLoginOpen(true)
-  }
-
-  // /?anmelden=1 öffnet das Anmeldefenster. Dorthin schickt der Proxy
-  // abgemeldete Besucher, solange die Registrierung zu ist (lib/launch.ts).
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search)
-    if (!params.has("anmelden")) return
-    params.delete("anmelden")
-    const rest = params.toString()
-    window.history.replaceState(null, "", rest ? `/?${rest}` : "/")
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- einmalig aus der Adresse, wie auf der Wartelisten-Seite
-    openLogin()
-  }, [])
-
   return (
     <div className="min-h-screen bg-white font-sans">
-      <RvNavbar onLoginClick={openLogin} />
+      <LandingNav />
       <main id="top">
         <RvHero />
         <RvProblem />
-        <RvHowItWorks />
+        <RevealRoot>
+          <RvHowItWorks />
+        </RevealRoot>
         <RvServices />
         <RvInterview />
-        <RvDecision />
-        <RvAutomation />
-        <RvAudience />
-        <RvPrivacy />
+        <RevealRoot>
+          <RvDecision />
+          <RvAutomation />
+          <RvAudience />
+          <RvPrivacy />
+        </RevealRoot>
         <RvPricing />
         <RvFaq />
-        <RvBlog />
+        <RevealRoot>
+          <RvBlog />
+        </RevealRoot>
         <RvCta />
       </main>
       <RvFooter />
-      {loginLoaded && <LoginModal open={loginOpen} onOpenChange={setLoginOpen} />}
     </div>
   )
 }

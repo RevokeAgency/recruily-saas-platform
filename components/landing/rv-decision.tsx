@@ -1,8 +1,5 @@
-"use client"
-
 import { Fragment } from "react"
 
-import { useReveal } from "@/lib/hooks/useReveal"
 
 // Überschrift als Einzelwörter, damit sie beim Scrollen so einblendet wie die
 // Hero-Headline. Das ist Absicht: Die These der Seite ("die Entscheidung
@@ -23,13 +20,11 @@ const LINES: Array<Array<{ text: string; gradient?: boolean }>> = [
  * hebt sich von der schwarzen Datenschutz-Karte weiter unten ab.
  */
 export function RvDecision() {
-  const ref = useReveal()
   let word = 0
 
   return (
     <section
       id="entscheidung"
-      ref={ref}
       className="relative overflow-hidden py-[clamp(80px,10vw,140px)]"
       style={{
         background:

@@ -1,3 +1,5 @@
+"use client"
+
 import Link from "next/link"
 import { signupHref, signupLabel } from "@/lib/launch"
 import { ArrowUpRight, Play } from "lucide-react"

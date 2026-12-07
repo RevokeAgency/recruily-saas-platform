@@ -1,6 +1,3 @@
-"use client"
-
-import { useReveal } from "@/lib/hooks/useReveal"
 import { RvCard } from "./rv-card"
 
 // Früher stand an dieser Stelle eine Kundenstimmen-Sektion mit erfundenen
@@ -85,10 +82,9 @@ function PileGraphic({ pile }: { pile: Pile }) {
 }
 
 export function RvAudience() {
-  const ref = useReveal()
 
   return (
-    <section id="zielgruppen" ref={ref} className="relative overflow-hidden bg-white py-[clamp(72px,9vw,130px)]">
+    <section id="zielgruppen" className="relative overflow-hidden bg-white py-[clamp(72px,9vw,130px)]">
       <div className="rv-patternbg" data-pattern="grid" />
       <div className="relative z-[1] mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <div className="reveal mx-auto max-w-[680px] text-center" data-dir="scale">

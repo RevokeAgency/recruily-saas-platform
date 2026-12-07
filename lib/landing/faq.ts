@@ -7,6 +7,18 @@ import { PLANS } from "@/lib/plans"
 // "nicht begrenzt", obwohl die Pläne Stellen sehr wohl begrenzen.
 export const FAQS: Array<{ q: string; a: string }> = [
   {
+    q: "Was ist KI-Recruiting?",
+    a: "KI-Recruiting heißt, dass Software mit künstlicher Intelligenz Schritte der Personalauswahl übernimmt: Bewerbungen lesen, mit den Anforderungen einer Stelle abgleichen und nach Passung ordnen. Bei Revetly begründet die KI jede Einschätzung mit Belegen aus den Unterlagen. Wen du einlädst und einstellst, entscheidest du.",
+  },
+  {
+    q: "Für welche Länder ist Revetly gemacht?",
+    a: "Für Unternehmen in Österreich, Deutschland und der Schweiz. Oberfläche, Analyse und Mails sind auf Deutsch, die Analyse ist auf deutsch- und englischsprachige Lebensläufe ausgelegt. Der Anzeigen-Check kennt die Vorgaben aus Deutschland (AGG) und Österreich (Gleichbehandlungsgesetz mit Pflicht zur Gehaltsangabe). Alle Daten bleiben in der EU.",
+  },
+  {
+    q: "Darf ich KI in der Bewerberauswahl einsetzen?",
+    a: "Ja. Die KI-Verordnung der EU stuft Software, die Bewerbungen analysiert und filtert, als Hochrisiko-KI ein. Verboten ist sie damit nicht, sie muss aber nachvollziehbar arbeiten und unter menschlicher Aufsicht stehen. Revetly begründet jede Einschätzung, protokolliert die Entscheidungen und überlässt sie immer dir. Wie das im Einzelnen funktioniert, steht auf der Seite KI-Transparenz.",
+  },
+  {
     q: "Was zählt als Match?",
     a: `Ein Match ist die Analyse genau einer Bewerbung für genau eine Stelle. Zwanzig Bewerbungen auf eine Stelle ergeben zwanzig Matches. Zum Testen bekommst du eine Probestelle mit ${PLANS.free.matches} Matches, danach wechselst du auf einen bezahlten Plan.`,
   },

@@ -1,8 +1,5 @@
-"use client"
-
 import { Check } from "lucide-react"
 
-import { useReveal } from "@/lib/hooks/useReveal"
 
 const CHIPS = [
   "Verarbeitung in der EU",
@@ -12,10 +9,9 @@ const CHIPS = [
 ]
 
 export function RvPrivacy() {
-  const ref = useReveal()
 
   return (
-    <section id="datenschutz" ref={ref} className="relative overflow-hidden bg-[var(--rv-mist)] py-[clamp(72px,9vw,130px)]">
+    <section id="datenschutz" className="relative overflow-hidden bg-[var(--rv-mist)] py-[clamp(72px,9vw,130px)]">
       <div className="rv-patternbg" data-pattern="rings" />
       <div className="relative z-[1] mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <div

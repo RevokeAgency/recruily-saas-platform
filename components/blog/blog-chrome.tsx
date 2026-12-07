@@ -3,6 +3,7 @@ import Image from "next/image"
 import { ArrowLeft, ArrowUpRight } from "lucide-react"
 
 import { isWaitlistMode, signupHref, signupLabel } from "@/lib/launch"
+import { TOPICS } from "@/lib/seo/topics"
 
 /**
  * Kopf- und Fußbereich der Blogseiten.
@@ -71,7 +72,10 @@ export function BlogFooter() {
 
         <div className="mt-8 flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-t border-[rgba(12,26,22,.10)] pt-6 text-[.85rem] text-[var(--rv-muted)]">
           <span>&copy; 2026 Revetly. Alle Rechte vorbehalten.</span>
-          <div className="flex gap-[18px]">
+          <div className="flex flex-wrap gap-x-[18px] gap-y-2">
+            {TOPICS.map((t) => (
+              <Link key={t.path} href={t.path} className="hover:text-[var(--rv-green-deep)]">{t.shortName}</Link>
+            ))}
             <Link href="/datenschutz" className="hover:text-[var(--rv-green-deep)]">Datenschutz</Link>
             <Link href="/impressum" className="hover:text-[var(--rv-green-deep)]">Impressum</Link>
             <Link href="/agb" className="hover:text-[var(--rv-green-deep)]">AGB</Link>

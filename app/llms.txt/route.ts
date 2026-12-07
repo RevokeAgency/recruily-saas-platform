@@ -1,4 +1,6 @@
 import { getAllPosts } from "@/lib/blog/posts"
+import { FEATURE_LIST } from "@/lib/seo/site-schema"
+import { TOPICS } from "@/lib/seo/topics"
 import { PLANS, seatsLabel } from "@/lib/plans"
 import { absoluteUrl } from "@/lib/site"
 
@@ -19,6 +21,16 @@ export function GET() {
 
 - [Startseite](${absoluteUrl("/")}): Funktionen, Ablauf, Datenschutz, Preise und häufige Fragen
 - [KI-Transparenz](${absoluteUrl("/ki-transparenz")}): Wie die Match Analyse arbeitet und welche Pflichten Arbeitgeber nach der KI-Verordnung haben
+${TOPICS.map((t) => `- [${t.title}](${absoluteUrl(t.path)}): ${t.excerpt}`).join("\n")}
+
+## Funktionen
+
+${FEATURE_LIST.map((f) => `- ${f}`).join("\n")}
+
+## Für wen
+
+- Unternehmen in Österreich, Deutschland und der Schweiz, die mehr Bewerbungen bekommen, als sie gründlich lesen können: Betriebe mit einer Stelle, Unternehmen mit vielen offenen Stellen, Personaldienstleister und Recruiter.
+- Sprache: Deutsch. Die Analyse ist auf deutsch- und englischsprachige Lebensläufe ausgelegt.
 
 ## Preise
 

@@ -8,6 +8,8 @@ export const metadata = pageMetadata({
   title: "Warteliste | Revetly",
   description: "Revetly startet bald. Trag dich auf die Warteliste ein, dann sagen wir dir Bescheid, sobald du loslegen kannst.",
   path: "/warteliste",
+  // Eigene Seite nur, solange die Registrierung zu ist; Inhalt wie die Startseite vor dem Start.
+  noindex: true,
 })
 
 export default function WartelistePage() {

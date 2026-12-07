@@ -5,6 +5,8 @@ import { PageHero } from "@/components/app/page-hero"
 import { Card, CardContent } from "@/components/ui/card"
 import { INTERVIEW_WEIGHT } from "@/lib/matching/screening"
 import { pageMetadata } from "@/lib/seo/page-metadata"
+import { ORG_ID, SOFTWARE_ID, WEBSITE_ID, breadcrumbJsonLd } from "@/lib/seo/site-schema"
+import { absoluteUrl } from "@/lib/site"
 
 // Öffentlich erreichbar und für Vertrauen wichtig, deshalb eigener Titel statt
 // dem der Startseite (SEO-Audit 28.10.2026).
@@ -102,9 +104,28 @@ const BLOCKS: Block[] = [
   },
 ]
 
+// Strukturierte Daten: Webseite über die Software, mit Brotkrumen (SEO-Audit 07.12.2026).
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": absoluteUrl("/ki-transparenz"),
+      url: absoluteUrl("/ki-transparenz"),
+      name: "KI-Transparenz und Gebrauchsanweisung",
+      inLanguage: "de",
+      isPartOf: { "@id": WEBSITE_ID },
+      about: { "@id": SOFTWARE_ID },
+      publisher: { "@id": ORG_ID },
+    },
+    breadcrumbJsonLd([{ name: "KI-Transparenz", path: "/ki-transparenz" }]),
+  ],
+}
+
 export default function KiTransparenzPage() {
   return (
     <div className="relative min-h-full overflow-hidden">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD).replace(/</g, "\\u003c") }} />
       <div className="relative z-[1] mx-auto max-w-3xl space-y-8 p-6 lg:p-8">
         <PageHero
           eyebrow="KI-Transparenz"

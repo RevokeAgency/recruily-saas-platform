@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next"
 import { createClient } from "@supabase/supabase-js"
 
 import { getAllPosts } from "@/lib/blog/posts"
+import { TOPICS } from "@/lib/seo/topics"
 import { absoluteUrl } from "@/lib/site"
 
 // Stündlich neu, damit neue Stellen bald in der Sitemap stehen und
@@ -64,6 +65,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(post.updatedAt ?? post.publishedAt),
       changeFrequency: "monthly" as const,
       priority: 0.7,
+    })),
+    // Themenseiten für die wichtigsten Suchbegriffe (lib/seo/topics.ts).
+    ...TOPICS.map((t) => ({
+      url: absoluteUrl(t.path),
+      lastModified: new Date(t.updatedAt),
+      changeFrequency: "monthly" as const,
+      priority: 0.9,
     })),
     { url: absoluteUrl("/ki-transparenz"), changeFrequency: "monthly" as const, priority: 0.5 },
     { url: absoluteUrl("/datenschutz"), changeFrequency: "yearly" as const, priority: 0.3 },

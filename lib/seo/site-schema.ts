@@ -8,7 +8,35 @@ import { absoluteUrl, SITE_URL } from "@/lib/site"
 // damit nichts auseinanderläuft.
 // ─────────────────────────────────────────────────────────────────────────────
 
-const ORG_ID = `${SITE_URL}/#organization`
+export const ORG_ID = `${SITE_URL}/#organization`
+export const WEBSITE_ID = `${SITE_URL}/#website`
+export const SOFTWARE_ID = `${SITE_URL}/#software`
+
+/** Themen, für die Revetly steht (Organization.knowsAbout). */
+export const KNOWS_ABOUT = [
+  "KI-Recruiting",
+  "Recruiting-Software",
+  "Bewerbermanagement",
+  "Bewerbervorauswahl",
+  "Strukturierte Interviews",
+  "EU AI Act im Recruiting",
+  "DSGVO im Bewerbungsprozess",
+]
+
+/** Was die Software kann, für SoftwareApplication.featureList. Nur, was es gibt. */
+export const FEATURE_LIST = [
+  "Bewerbungen über Stellenseite und E-Mail sammeln",
+  "Revetly Match Analyse mit Begründung und Beleg in neun Ebenen",
+  "Zweite Prüfinstanz für jede Einschätzung",
+  "K.-o.-Kriterien je Stelle",
+  "Terminbuchung mit Google- und Microsoft-Kalender",
+  "Absagen per E-Mail",
+  "Talent-Pool für neue Stellen",
+  "Strukturierte Interviewleitfäden",
+  "Anzeigen-Check für Deutschland und Österreich",
+  "Google for Jobs und Stellen-Feed",
+  "Auswertung je Kanal bis zur Einstellung",
+]
 
 const PAID: PlanId[] = ["starter", "growth", "pro"]
 
@@ -26,11 +54,20 @@ export function siteJsonLd({ minimal = false }: { minimal?: boolean } = {}) {
     logo: absoluteUrl("/icon-512.png"),
     email: "hallo@revetly.ai",
     areaServed: ["AT", "DE", "CH"],
+    // Anschrift laut Impressum.
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "Triesterstraße 375",
+      postalCode: "8055",
+      addressLocality: "Graz",
+      addressCountry: "AT",
+    },
+    knowsAbout: KNOWS_ABOUT,
   }
 
   const website = {
     "@type": "WebSite",
-    "@id": `${SITE_URL}/#website`,
+    "@id": WEBSITE_ID,
     url: SITE_URL,
     name: "Revetly",
     inLanguage: "de",
@@ -41,13 +78,16 @@ export function siteJsonLd({ minimal = false }: { minimal?: boolean } = {}) {
 
   const software = {
     "@type": "SoftwareApplication",
-    "@id": `${SITE_URL}/#software`,
+    "@id": SOFTWARE_ID,
     name: "Revetly",
     applicationCategory: "BusinessApplication",
     applicationSubCategory: "Recruiting-Software",
     operatingSystem: "Web",
     url: SITE_URL,
     inLanguage: "de",
+    areaServed: ["AT", "DE", "CH"],
+    audience: { "@type": "BusinessAudience", audienceType: "Personalabteilungen, Recruiter und Unternehmen im DACH-Raum" },
+    featureList: FEATURE_LIST,
     description:
       "KI-Recruiting-Software für den DACH-Raum: Bewerbungen sammeln, Passung mit Beleg prüfen, Gespräche planen, Absagen schreiben. Die Entscheidung trifft der Mensch.",
     publisher: { "@id": ORG_ID },
@@ -86,4 +126,21 @@ export function siteJsonLd({ minimal = false }: { minimal?: boolean } = {}) {
   }
 
   return { "@context": "https://schema.org", "@graph": [organization, website, software, faq] }
+}
+
+/**
+ * Brotkrumen für eine Unterseite (BreadcrumbList). Startseite immer zuerst.
+ *   breadcrumbJsonLd([{ name: "Blog", path: "/blog" }, { name: post.title, path: `/blog/${post.slug}` }])
+ */
+export function breadcrumbJsonLd(items: Array<{ name: string; path: string }>) {
+  const all = [{ name: "Revetly", path: "/" }, ...items]
+  return {
+    "@type": "BreadcrumbList",
+    itemListElement: all.map((it, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: it.name,
+      item: absoluteUrl(it.path),
+    })),
+  }
 }

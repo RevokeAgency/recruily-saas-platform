@@ -9,6 +9,10 @@ const NAV_LINKS = [
   { label: "Preise", href: "#preise" },
   { label: "FAQ", href: "#faq" },
   { label: "Blog", href: "/blog" },
+  // Themenseiten (lib/seo/topics.ts): interne Links von der Startseite.
+  { label: "KI-Recruiting", href: "/ki-recruiting" },
+  { label: "Bewerbermanagement-Software", href: "/bewerbermanagement-software" },
+  { label: "Recruiting-Software Österreich", href: "/recruiting-software-oesterreich" },
 ]
 
 // Keine Social-Spalte, solange es keine Profile gibt: Links auf "#" sind tote

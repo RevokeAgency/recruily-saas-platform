@@ -1,8 +1,5 @@
-"use client"
-
 import { CalendarCheck, MailCheck, Users } from "lucide-react"
 
-import { useReveal } from "@/lib/hooks/useReveal"
 
 // Die drei Dinge, die nebenher laufen. Dieselbe Reihenfolge wie im Verlauf
 // daneben, damit sich Beschreibung und Beispiel eins zu eins zuordnen lassen.
@@ -35,10 +32,9 @@ const FEED = [
 ]
 
 export function RvAutomation() {
-  const ref = useReveal()
 
   return (
-    <section id="automatisch" ref={ref} className="relative overflow-hidden bg-[var(--rv-mist)] py-[clamp(72px,9vw,130px)]">
+    <section id="automatisch" className="relative overflow-hidden bg-[var(--rv-mist)] py-[clamp(72px,9vw,130px)]">
       <div className="rv-patternbg" data-pattern="diagonal" />
       {/* Gespiegelt zur Gesprächs-Sektion (dort Text links, Beispiel rechts):
           Das Zickzack hält die Seite in Bewegung, statt zwei gleich gebaute
