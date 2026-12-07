@@ -460,7 +460,7 @@ Supabase eingespielt. Reihenfolge egal, alle additiv:
       Cascade am Kandidaten, an der Stelle und am Konto. Ohne die Migration
       läuft das Matching wie bisher, nur ohne Cache. Details in
       `scripts/038_match_cache.md`.
-- [ ] `scripts/039_revy.sql` *(neu, 21.11.2026, noch nicht eingespielt)*:
+- [x] `scripts/039_revy.sql` *(eingespielt, geprüft 07.12.2026)*:
       **Revy, Etappe 1.** Pseudonym pro Kandidat, Schema `revy` mit
       bereinigten Sichten, Seitentext für Belege, Protokoll, Sperren,
       Vorfälle, Kontingent und Cache. Lokal gegen alle Migrationen getestet
@@ -472,17 +472,17 @@ Supabase eingespielt. Reihenfolge egal, alle additiv:
          (`REVY_REQUESTS_PER_MONTH` in `lib/plans.ts`).
       3. Prüfabfragen aus `scripts/039_revy.md` im SQL-Editor.
       Details in `scripts/039_revy.md` und `docs/revy/ETAPPE-1.md`.
-- [ ] `scripts/040_revy_etappe2.sql` *(neu, 21.11.2026)*: **Revy, Etappe 2.**
+- [x] `scripts/040_revy_etappe2.sql` *(eingespielt, geprüft 07.12.2026)*: **Revy, Etappe 2.**
       Tags, rücknehmbare Änderungen, Korrekturen als Trainingsmaterial und
       die Volltextsuche in den Unterlagen. Ohne 040 sucht Revy nur im Profil
       und sagt das. Lokal getestet. Details in `scripts/040_revy_etappe2.md`.
-- [ ] `scripts/041_revy_etappe3.sql` *(neu, 22.11.2026)*: **Revy, Etappe 3.**
+- [x] `scripts/041_revy_etappe3.sql` *(eingespielt, geprüft 07.12.2026)*: **Revy, Etappe 3.**
       Entwürfe für Absagen und Einladungen, Freigabe mit Einmal-Token,
       gestaffelter Versand, Zustellstatus. Danach Lettermint-Webhook auf
       `/api/webhooks/lettermint` einrichten und `LETTERMINT_WEBHOOK_SECRET`
       setzen (Schritte in `docs/revy/ETAPPE-3.md`). Details in
       `scripts/041_revy_etappe3.md`.
-- [ ] `scripts/042_revy_etappe4.sql` *(neu, 27.11.2026)*: **Revy, Etappe 4.**
+- [x] `scripts/042_revy_etappe4.sql` *(eingespielt, geprüft 07.12.2026)*: **Revy, Etappe 4.**
       Terminvorschläge mit Buchungslink. Erlaubt die Art `termin` für
       Stapel und merkt sich Terminart und Buchungslink. Nach 041 einspielen.
       Lokal getestet. Details in `scripts/042_revy_etappe4.md`.
