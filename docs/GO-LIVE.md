@@ -486,17 +486,17 @@ Supabase eingespielt. Reihenfolge egal, alle additiv:
       Terminvorschläge mit Buchungslink. Erlaubt die Art `termin` für
       Stapel und merkt sich Terminart und Buchungslink. Nach 041 einspielen.
       Lokal getestet. Details in `scripts/042_revy_etappe4.md`.
-- [ ] `scripts/044_job_canonical.sql` *(neu, 02.12.2026)*: **Outbound, Etappe 1.**
+- [x] `scripts/044_job_canonical.sql` *(eingespielt 07.12.2026)*: **Outbound, Etappe 1.**
       Stellenmodell für Google for Jobs und Feeds: Anstellungsart, Adresse,
       Remote-Anteil, Gehalt als Zahlen, Veröffentlichung mit Ablaufdatum,
       Feed-Token je Arbeitsbereich, Quelle je Bewerbung. **043 nicht
       einspielen**, 044 ersetzt sie. Lokal getestet. Details in
       `scripts/044_job_canonical.md`, Abnahme in `docs/outbound/ETAPPE-1.md`.
-- [ ] `scripts/045_job_channels.sql` *(neu, 03.12.2026)*: **Outbound, Etappe 3.**
+- [x] `scripts/045_job_channels.sql` *(eingespielt 07.12.2026)*: **Outbound, Etappe 3.**
       Kanäle je Stelle mit Quelltoken, Herkunft auf der Bewerbung, Schwelle
       für die Auswertung. Nach 044 einspielen. Lokal getestet. Details in
       `scripts/045_job_channels.md`.
-- [ ] `scripts/046_channel_adapters.sql` *(neu, 04.12.2026)*: **Outbound, Etappe 4.**
+- [x] `scripts/046_channel_adapters.sql` *(eingespielt 07.12.2026)*: **Outbound, Etappe 4.**
       Datenmodell für bezahlte Kanäle (GOhiring, VONQ) ohne Anbindung:
       Einordnung der Stelle, Ansprechperson, weitere Einsatzorte, Angaben zum
       Unternehmen, Anbieterdaten am Kanal, Konten bei Anbietern. Nach 045
