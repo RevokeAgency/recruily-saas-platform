@@ -15,6 +15,7 @@ import { AuthSplitLayout } from "@/components/auth/auth-split-layout"
 import { toast } from "sonner"
 import { PLANS } from "@/lib/plans"
 import { FREEMAIL_MESSAGE } from "@/lib/auth/freemail-domains"
+import { signupLegalMetadata } from "@/lib/legal/versions"
 
 export default function RegisterPage() {
   const router = useRouter()
@@ -61,7 +62,7 @@ export default function RegisterPage() {
     }
 
     if (!formData.agbAccepted) {
-      toast.error("Bitte akzeptiere die AGB")
+      toast.error("Bitte akzeptiere die AGB und die Vereinbarung zur Auftragsverarbeitung")
       return
     }
 
@@ -99,6 +100,8 @@ export default function RegisterPage() {
           data: {
             first_name: formData.firstName,
             last_name: formData.lastName,
+            // Nachweis der Zustimmung, Migration 047 übernimmt ihn.
+            legal: signupLegalMetadata("registrierung"),
           },
         },
       })
@@ -242,8 +245,12 @@ export default function RegisterPage() {
             Ich akzeptiere die{" "}
             <Link href="/agb" target="_blank" rel="noopener" className="text-[var(--rv-green-deep)] hover:underline">
               Allgemeinen Geschäftsbedingungen
+            </Link>
+            , schließe die{" "}
+            <Link href="/avv" target="_blank" rel="noopener" className="text-[var(--rv-green-deep)] hover:underline">
+              Vereinbarung zur Auftragsverarbeitung
             </Link>{" "}
-            und habe die{" "}
+            ab, nutze Revetly für ein Unternehmen und habe die{" "}
             <Link href="/datenschutz" target="_blank" rel="noopener" className="text-[var(--rv-green-deep)] hover:underline">
               Datenschutzerklärung
             </Link>{" "}

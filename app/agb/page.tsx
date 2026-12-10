@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { pageMetadata } from "@/lib/seo/page-metadata"
 import Link from "next/link"
 import { LegalPage, LegalSection } from "@/components/legal/legal-page"
+import { AGB_VERSION, formatVersion } from "@/lib/legal/versions"
 
 export const metadata: Metadata = pageMetadata({
   title: "AGB | Revetly",
@@ -9,12 +10,15 @@ export const metadata: Metadata = pageMetadata({
   path: "/agb",
 })
 
-// General terms for the SaaS (primarily B2B), Austrian law.
+// AGB für die SaaS-Plattform, nur für Unternehmer, österreichisches Recht.
+// Inhaltliche Änderung: AGB_VERSION in lib/legal/versions.ts hochsetzen, dann
+// bestätigen alle Nutzer die neue Fassung beim nächsten Login.
 // Vor dem Launch juristisch prüfen lassen.
 export default function AgbPage() {
   return (
     <LegalPage
       title="Allgemeine Geschäftsbedingungen"
+      stand={formatVersion(AGB_VERSION)}
       intro={`Diese AGB regeln die Nutzung der Revetly-Plattform zwischen der Revetly e.U. („Revetly", „wir") und ihren Kundinnen und Kunden („Kunde").`}
     >
       <LegalSection title="1. Geltungsbereich">
@@ -22,7 +26,10 @@ export default function AgbPage() {
           Diese AGB gelten für sämtliche Verträge über die Nutzung der von Revetly bereitgestellten
           Software-as-a-Service-Plattform. Abweichende Bedingungen des Kunden werden nicht
           Vertragsbestandteil, es sei denn, Revetly stimmt ihrer Geltung ausdrücklich schriftlich zu.
-          Das Angebot richtet sich in erster Linie an Unternehmer im Sinne des UGB.
+          Das Angebot richtet sich ausschließlich an Unternehmer im Sinne des § 1 KSchG und des
+          UGB sowie an juristische Personen des öffentlichen Rechts. Verbraucher sind von der
+          Nutzung ausgeschlossen. Der Kunde bestätigt bei der Registrierung, dass er Revetly für ein
+          Unternehmen nutzt.
         </p>
       </LegalSection>
 
@@ -39,7 +46,9 @@ export default function AgbPage() {
       <LegalSection title="3. Registrierung & Vertragsabschluss">
         <p>
           Der Vertrag kommt mit Abschluss der Registrierung bzw. der Buchung eines kostenpflichtigen
-          Tarifs zustande. Der Kunde ist verpflichtet, wahrheitsgemäße Angaben zu machen und seine
+          Tarifs zustande. Mit der Registrierung bestätigt der Kunde diese AGB und schließt die
+          Vereinbarung zur Auftragsverarbeitung ab; Revetly speichert Zeitpunkt und Fassung der
+          Bestätigung. Der Kunde ist verpflichtet, wahrheitsgemäße Angaben zu machen und seine
           Zugangsdaten vertraulich zu behandeln.
         </p>
       </LegalSection>
@@ -70,7 +79,11 @@ export default function AgbPage() {
           Der Kunde stellt sicher, dass er zur Verarbeitung der von ihm hochgeladenen bzw. über die
           Plattform empfangenen personenbezogenen Daten (insbesondere Bewerberdaten) berechtigt ist.
           Hinsichtlich dieser Daten ist der Kunde datenschutzrechtlich Verantwortlicher und Revetly
-          Auftragsverarbeiter; es gilt die separate Vereinbarung zur Auftragsverarbeitung (AVV). Der
+          Auftragsverarbeiter; es gilt die{" "}
+          <Link href="/avv" className="font-medium text-[var(--rv-green-deep)] underline">
+            Vereinbarung zur Auftragsverarbeitung (AVV)
+          </Link>
+          . Der
           Kunde verpflichtet sich, keine rechtswidrigen, rechteverletzenden oder schädlichen Inhalte
           hochzuladen.
         </p>
@@ -101,6 +114,10 @@ export default function AgbPage() {
           Informationen zur Verarbeitung personenbezogener Daten finden sich in unserer{" "}
           <Link href="/datenschutz" className="font-medium text-[var(--rv-green-deep)] underline">
             Datenschutzerklärung
+          </Link>
+          . Für Bewerberdaten, die Revetly im Auftrag des Kunden verarbeitet, gilt die{" "}
+          <Link href="/avv" className="font-medium text-[var(--rv-green-deep)] underline">
+            Vereinbarung zur Auftragsverarbeitung
           </Link>
           .
         </p>

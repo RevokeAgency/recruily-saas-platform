@@ -60,6 +60,7 @@ export function RvFooter() {
             <a href="/datenschutz" className="hover:text-[var(--rv-green-deep)]">Datenschutz</a>
             <a href="/impressum" className="hover:text-[var(--rv-green-deep)]">Impressum</a>
             <a href="/agb" className="hover:text-[var(--rv-green-deep)]">AGB</a>
+            <a href="/avv" className="hover:text-[var(--rv-green-deep)]">AVV</a>
           </div>
         </div>
       </div>

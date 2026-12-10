@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { signupLegalMetadata } from "@/lib/legal/versions"
 import { createClient } from "@/lib/supabase/client"
 
 import type { InviteState as State } from "@/lib/team/model"
@@ -151,7 +152,7 @@ export function InviteAccept({ token, state, company, inviter, inviteEmail, sign
       password: form.password,
       options: {
         emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(`/team/einladung/${token}`)}`,
-        data: { first_name: form.firstName, last_name: form.lastName },
+        data: { first_name: form.firstName, last_name: form.lastName, legal: signupLegalMetadata("einladung") },
       },
     })
     setBusy(false)
@@ -228,8 +229,8 @@ export function InviteAccept({ token, state, company, inviter, inviteEmail, sign
               Ich akzeptiere die{" "}
               <Link href="/agb" target="_blank" rel="noopener" className="text-[var(--rv-green-deep)] hover:underline">
                 Allgemeinen Geschäftsbedingungen
-              </Link>{" "}
-              und habe die{" "}
+              </Link>
+              , nutze Revetly für ein Unternehmen und habe die{" "}
               <Link href="/datenschutz" target="_blank" rel="noopener" className="text-[var(--rv-green-deep)] hover:underline">
                 Datenschutzerklärung
               </Link>{" "}

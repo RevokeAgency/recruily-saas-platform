@@ -90,7 +90,7 @@ export async function POST(req: NextRequest) {
       billing_address_collection: "required",
       // UID des Kunden für die Rechnung. Bei Unternehmen in einem anderen
       // EU-Land ergibt sich daraus das Reverse-Charge-Verfahren. Freiwillig,
-      // weil die AGB auch Nicht-Unternehmer nicht ausschließen.
+      // weil nicht jedes Unternehmen eine UID hat (Kleinunternehmer).
       tax_id_collection: { enabled: true },
       // Umsatzsteuer nach Land und UID berechnen (Stripe Tax). Erst aktiv,
       // wenn Stripe Tax im Dashboard eingerichtet ist, siehe automaticTaxEnabled().

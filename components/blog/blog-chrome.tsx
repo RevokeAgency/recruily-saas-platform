@@ -79,6 +79,7 @@ export function BlogFooter() {
             <Link href="/datenschutz" className="hover:text-[var(--rv-green-deep)]">Datenschutz</Link>
             <Link href="/impressum" className="hover:text-[var(--rv-green-deep)]">Impressum</Link>
             <Link href="/agb" className="hover:text-[var(--rv-green-deep)]">AGB</Link>
+            <Link href="/avv" className="hover:text-[var(--rv-green-deep)]">AVV</Link>
           </div>
         </div>
       </div>

@@ -144,14 +144,21 @@ export default function DatenschutzPage() {
             <h2 className="mb-2 text-lg font-semibold text-foreground">5. Hosting & Auftragsverarbeiter</h2>
             <p>
               Die Plattform wird in der EU betrieben; die Datenbank und Dateien werden auf
-              Servern innerhalb der EU (Frankfurt, Deutschland) gespeichert. Die Webanwendung
-              wird von Vercel Inc. (USA) bereitgestellt, die Serverfunktionen laufen ebenfalls
-              in Frankfurt. Für Übermittlungen in die USA stützen wir uns auf den
-              Angemessenheitsbeschluss zum EU-US Data Privacy Framework, ergänzend auf
-              Standardvertragsklauseln. Wir setzen
+              Servern innerhalb der EU (Frankfurt, Deutschland) gespeichert. Anbieter der
+              Datenbank ist Supabase Pte. Ltd. (Singapur). Die Webanwendung wird von Vercel Inc.
+              (USA) bereitgestellt, die Serverfunktionen laufen ebenfalls in Frankfurt. Soweit
+              dabei Daten in die USA oder nach Singapur übermittelt werden oder von dort
+              zugänglich sind, stützen wir uns auf die Standardvertragsklauseln der EU-Kommission,
+              für die USA zusätzlich auf den Angemessenheitsbeschluss zum EU-US Data Privacy
+              Framework. Wir setzen
               sorgfältig ausgewählte Auftragsverarbeiter ein, u. a. für Hosting/Datenbank,
               E-Mail-Versand, KI-gestützte Auswertung der Unterlagen und
-              Zahlungsabwicklung. Mit diesen bestehen Verträge zur Auftragsverarbeitung.
+              Zahlungsabwicklung. Mit diesen bestehen Verträge zur Auftragsverarbeitung. Für die
+              Bewerberdaten unserer Kunden gilt die{" "}
+              <Link href="/avv" className="font-medium text-[var(--rv-green-deep)] underline">
+                Vereinbarung zur Auftragsverarbeitung
+              </Link>
+              ; dort sind alle Unterauftragsverarbeiter mit Anschrift aufgeführt.
             </p>
             <p className="mt-2">
               Der <strong>E-Mail-Versand erfolgt über Lettermint (Europa)</strong>.

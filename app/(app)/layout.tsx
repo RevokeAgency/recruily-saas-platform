@@ -2,6 +2,7 @@ import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { AppTopbar } from "@/components/app-topbar"
 import { FeedbackPrompt } from "@/components/feedback/feedback-prompt"
+import { ConsentGate } from "@/components/legal/consent-gate"
 import { RevyLauncher } from "@/components/revy/revy-launcher"
 
 export default async function AppLayout({
@@ -35,6 +36,8 @@ export default async function AppLayout({
       <FeedbackPrompt />
       {/* Revy, der Assistent im Chat. Einzige Einbindung (docs/revy/PLAN.md). */}
       <RevyLauncher />
+      {/* Einmalige Bestätigung von AGB und AVV, wenn eine Fassung fehlt. */}
+      <ConsentGate />
     </div>
   )
 }
