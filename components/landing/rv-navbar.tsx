@@ -50,7 +50,7 @@ export function RvNavbar({ onLoginClick }: { onLoginClick?: () => void }) {
       >
         <Link href="/" aria-label="Revetly Startseite" className="inline-flex items-center">
           <Image
-            src="/revetly/logo-520.webp"
+            src="/revetly/logo-390.webp"
             alt="Revetly"
             width={129}
             height={32}

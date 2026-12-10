@@ -87,7 +87,7 @@ export function WaitlistLinkAction({ kind, token }: { kind: Kind; token: string 
     <main className="flex min-h-screen items-center justify-center bg-[var(--rv-mist)] px-4 py-16">
       <div className="w-full max-w-md">
         <Link href="/" aria-label="Revetly Startseite" className="mb-8 flex justify-center">
-          <Image src="/revetly/logo-520.webp" alt="Revetly" width={129} height={32} className="h-8 w-auto" priority />
+          <Image src="/revetly/logo-390.webp" alt="Revetly" width={129} height={32} className="h-8 w-auto" priority />
         </Link>
         <div
           className="border border-[rgba(12,26,22,.10)] bg-white p-7 shadow-[var(--rv-shadow)]"

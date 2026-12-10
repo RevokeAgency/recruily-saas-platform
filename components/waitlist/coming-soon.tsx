@@ -54,7 +54,7 @@ export function ComingSoon() {
       <header className="fixed inset-x-0 top-4 z-[100] px-4 sm:px-6 lg:px-8">
         <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between rounded-[20px] border border-white/55 bg-white/62 pr-3 pl-4 shadow-[0_16px_44px_-20px_rgba(12,26,22,.40),inset_0_1px_0_rgba(255,255,255,.65)] backdrop-blur-xl backdrop-saturate-[1.7]">
           <Link href="/" aria-label="Revetly Startseite" className="inline-flex items-center">
-            <Image src="/revetly/logo-520.webp" alt="Revetly" width={129} height={32} className="h-7 w-auto" priority />
+            <Image src="/revetly/logo-390.webp" alt="Revetly" width={129} height={32} className="h-7 w-auto" priority />
           </Link>
           <div className="flex items-center gap-1 sm:gap-2">
             <Link

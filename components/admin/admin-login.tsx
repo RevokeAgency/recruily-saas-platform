@@ -122,7 +122,7 @@ export function AdminLogin({ step, adminEmail, signedInAs }: { step: AdminLoginS
   return (
     <main className="flex min-h-screen items-center justify-center bg-[var(--background)] px-4 py-16">
       <div className="w-full max-w-[420px] rounded-[24px] border border-[var(--app-line)] bg-white p-7 shadow-[var(--app-shadow-card)]">
-        <Image src="/revetly/logo-520.webp" alt="Revetly" width={116} height={28} className="h-7 w-auto" priority />
+        <Image src="/revetly/logo-390.webp" alt="Revetly" width={116} height={28} className="h-7 w-auto" priority />
         <p className="mt-6 text-[.72rem] font-bold tracking-[.1em] text-[var(--rv-green-deep)] uppercase">Admin</p>
 
         {step === "forbidden" && (

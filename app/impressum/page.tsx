@@ -4,7 +4,8 @@ import { LegalPage, LegalSection } from "@/components/legal/legal-page"
 
 export const metadata: Metadata = pageMetadata({
   title: "Impressum | Revetly",
-  description: "Impressum und Offenlegung von Revetly gemäß §5 ECG, §14 UGB und §25 MedienG.",
+  description:
+    "Impressum von Revetly e.U. aus Graz: Medieninhaber, Anschrift und Kontakt sowie die Offenlegung gemäß §5 ECG, §14 UGB und §25 MedienG.",
   path: "/impressum",
 })
 

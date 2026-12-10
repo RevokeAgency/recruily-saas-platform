@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next"
 import { createClient } from "@supabase/supabase-js"
 
 import { getAllPosts } from "@/lib/blog/posts"
+import { STATIC_PAGES } from "@/lib/seo/page-dates"
 import { TOPICS } from "@/lib/seo/topics"
 import { absoluteUrl } from "@/lib/site"
 
@@ -73,11 +74,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly" as const,
       priority: 0.9,
     })),
-    { url: absoluteUrl("/ki-transparenz"), changeFrequency: "monthly" as const, priority: 0.5 },
-    { url: absoluteUrl("/datenschutz"), changeFrequency: "yearly" as const, priority: 0.3 },
-    { url: absoluteUrl("/kontakt"), changeFrequency: "yearly" as const, priority: 0.4 },
-    { url: absoluteUrl("/impressum"), changeFrequency: "yearly" as const, priority: 0.3 },
-    { url: absoluteUrl("/agb"), changeFrequency: "yearly" as const, priority: 0.3 },
+    ...STATIC_PAGES.map((p) => ({
+      url: absoluteUrl(p.path),
+      lastModified: new Date(p.updatedAt),
+      changeFrequency: p.changeFrequency,
+      priority: p.priority,
+    })),
     ...(await openJobs()),
   ]
 }

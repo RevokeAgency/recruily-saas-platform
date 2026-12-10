@@ -20,7 +20,7 @@ export default function DatenschutzPage() {
         <div className="flex items-center justify-between gap-4">
           <Link href="/" className="inline-flex items-center" aria-label="Zur Startseite">
             <Image
-              src="/revetly/logo-520.webp"
+              src="/revetly/logo-390.webp"
               alt="Revetly"
               width={116}
               height={28}

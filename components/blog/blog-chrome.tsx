@@ -19,7 +19,7 @@ export function BlogHeader() {
       <div className="mx-auto flex max-w-[820px] items-center justify-between gap-4 px-4 py-4 sm:px-6">
         <Link href="/" aria-label="Revetly Startseite" className="inline-flex items-center">
           <Image
-            src="/revetly/logo-520.webp"
+            src="/revetly/logo-390.webp"
             alt="Revetly"
             width={116}
             height={28}

@@ -80,7 +80,7 @@ export function WaitlistAdmin({ email }: { email: string }) {
   return (
     <main className="min-h-screen bg-[var(--rv-mist)] px-4 py-14">
       <div className="mx-auto w-full max-w-xl">
-        <Image src="/revetly/logo-520.webp" alt="Revetly" width={129} height={32} className="h-8 w-auto" priority />
+        <Image src="/revetly/logo-390.webp" alt="Revetly" width={129} height={32} className="h-8 w-auto" priority />
         <h1 className="mt-8 text-[1.8rem] leading-tight font-bold tracking-[-0.02em] text-[var(--rv-ink)]">Warteliste</h1>
         <p className="mt-1 text-sm text-[var(--rv-muted)]">Angemeldet als {email}</p>
 

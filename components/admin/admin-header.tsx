@@ -17,7 +17,7 @@ export function AdminHeader({ active, email }: { active: (typeof NAV)[number]["i
     <header className="border-b border-[var(--app-line)] bg-white/80 backdrop-blur">
       <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <div className="flex items-center gap-3">
-          <Image src="/revetly/logo-520.webp" alt="Revetly" width={116} height={28} className="h-7 w-auto" priority />
+          <Image src="/revetly/logo-390.webp" alt="Revetly" width={116} height={28} className="h-7 w-auto" priority />
           <span className="rounded-full bg-[var(--rv-ink)] px-2.5 py-0.5 text-[.7rem] font-bold tracking-[.08em] text-white uppercase">Admin</span>
         </div>
         <nav className="flex items-center gap-1 text-sm">
