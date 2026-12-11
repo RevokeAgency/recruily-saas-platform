@@ -501,6 +501,12 @@ Supabase eingespielt. Reihenfolge egal, alle additiv:
       Einordnung der Stelle, Ansprechperson, weitere Einsatzorte, Angaben zum
       Unternehmen, Anbieterdaten am Kanal, Konten bei Anbietern. Nach 045
       einspielen. Lokal getestet. Details in `scripts/046_channel_adapters.md`.
+- [x] `scripts/047_legal_acceptances.sql` *(eingespielt 11.12.2026)*: **Zustimmungen.**
+      Nachweis, wer wann welcher Fassung von AGB und AVV zugestimmt und die
+      Unternehmereigenschaft bestätigt hat (nur Anfügen), Übernahme aus der
+      Registrierung per Trigger auf auth.users. Aktiviert den einmaligen
+      Bestätigungsdialog im App-Bereich. Lokal und in Produktion (zurückgerollt)
+      getestet, siehe `tests/legal-db.test.ts`.
 - [ ] **Entscheiden, ob die Beispiele für das gemeinsame Modell gelöscht
       werden** (auskommentierter Schritt am Ende von 029). Das gemeinsame
       Training ist abgeschaltet, der Export antwortet mit 403.
