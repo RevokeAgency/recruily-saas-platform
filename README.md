@@ -1,33 +1,47 @@
-# recruily-saas-platform
+# Revetly
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [v0](https://v0.app).
+Recruiting-Plattform mit KI für Unternehmen in Österreich, Deutschland und der
+Schweiz: www.revetly.ai
 
-## Built with v0
+## Technik
 
-This repository is linked to a [v0](https://v0.app) project. You can continue developing by visiting the link below -- start new chats to make changes, and v0 will push commits directly to this repo. Every merge to `main` will automatically deploy.
+- Next.js mit App Router, gehostet auf Vercel (Region Frankfurt)
+- Supabase für Datenbank, Dateien und Anmeldung (Frankfurt), angebunden über
+  die Vercel-Integration
+- KI-Auswertung über Mistral AI, E-Mail über Lettermint, Zahlungen über Stripe
 
-[Continue working on v0 →](https://v0.app/chat/projects/prj_PjOjK37nRqSib6To39xZCroeTdU9)
-
-## Getting Started
-
-First, run the development server:
+## Lokal starten
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Die App läuft dann unter http://localhost:3000. Die nötigen
+Umgebungsvariablen stehen im Vercel-Projekt.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Prüfen
 
-## Learn More
+```bash
+pnpm test        # Vitest
+pnpm typecheck   # TypeScript
+pnpm lint        # ESLint
+```
 
-To learn more, take a look at the following resources:
+Die Datenbanktests laufen nur gegen eine lokale Postgres-Datenbank, siehe
+`tests/db/setup-db.sh` und `tests/revy-db.test.ts`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-- [v0 Documentation](https://v0.app/docs) - learn about v0 and how to use it.
+## Deployment
+
+Jeder Push auf `main` wird automatisch auf Vercel veröffentlicht.
+
+## Datenbank
+
+Migrationen liegen in `scripts/` und sind fortlaufend nummeriert. Welche in
+Produktion eingespielt sind, steht in `docs/GO-LIVE.md`.
+
+## Dokumentation
+
+- `docs/PROJEKT-KONTEXT.md`: Überblick über Produkt und Aufbau
+- `docs/GO-LIVE.md`: Checkliste für den Betrieb und Stand der Migrationen
+- `docs/SMOKE-TEST.md`: Prüfschritte nach einem Deployment

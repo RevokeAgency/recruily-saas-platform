@@ -28,7 +28,6 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title,
   description,
-  generator: 'v0.app',
   // Revetly-Favicon (Quelle: Supabase-Speicher Revetly/Favicon.png), in
   // public/ in den Größen, die Browser und Startbildschirme abfragen.
   icons: {
